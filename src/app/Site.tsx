@@ -62,7 +62,7 @@ export const products: Product[] = [
     description: "Ветчина, нежный карбонад, пикантные колбаски салями, чесночный соус и тягучая моцарелла",
     price: 450,
     badge: "Сытно",
-    image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-meat.jpg",
     sizes: [
       { label: "20 см", price: 450 },
       { label: "30 см", price: 810 },
@@ -131,7 +131,7 @@ export const products: Product[] = [
     category: "Пицца",
     description: "Нежная ветчина, отборные шампиньоны, сливочный грибной соус и золотистая сырная корочка моцареллы",
     price: 430,
-    image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-palermo.jpg",
     sizes: [
       { label: "20 см", price: 430 },
       { label: "30 см", price: 715 },
@@ -145,7 +145,7 @@ export const products: Product[] = [
     description: "Двойная порция сливочной моцареллы, пикантные кусочки брынзы и ароматный сырный соус",
     price: 470,
     badge: "Сырная",
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-cheese.jpg",
     sizes: [
       { label: "20 см", price: 470 },
       { label: "30 см", price: 850 },
@@ -159,7 +159,7 @@ export const products: Product[] = [
     description: "Копченая курочка, сочный бекон, красный крымский лук, дымный соус барбекю, томаты и моцарелла",
     price: 430,
     badge: "Барбекю",
-    image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-bbq.jpg",
     sizes: [
       { label: "20 см", price: 430 },
       { label: "30 см", price: 730 },
@@ -172,7 +172,7 @@ export const products: Product[] = [
     category: "Пицца",
     description: "Щедрая порция свежих шампиньонов, нежный сливочно-грибной соус и расплавленная моцарелла",
     price: 430,
-    image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-palermo.jpg",
     sizes: [
       { label: "20 см", price: 430 },
       { label: "30 см", price: 810 },
@@ -186,7 +186,7 @@ export const products: Product[] = [
     description: "Сладкий болгарский перец, шампиньоны, рассольная брынза, маслины, сыр моцарелла и томатный соус",
     price: 440,
     badge: "Средиземноморская",
-    image: "https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-sicily.jpg",
     sizes: [
       { label: "20 см", price: 440 },
       { label: "30 см", price: 780 },
@@ -200,7 +200,7 @@ export const products: Product[] = [
     description: "Классическая итальянская пицца: пряный томатный соус, сочные спелые томаты и нежная моцарелла",
     price: 345,
     badge: "Классика",
-    image: "https://images.unsplash.com/photo-1604382355076-af4b0eb60143?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-margarita.jpg",
     sizes: [
       { label: "20 см", price: 345 },
       { label: "30 см", price: 575 },
@@ -214,7 +214,7 @@ export const products: Product[] = [
     description: "Сочные кусочки ананаса, копченое куриное филе, томатный соус и тягучий сыр моцарелла",
     price: 400,
     badge: "Хит",
-    image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/pizza-bbq.jpg",
     sizes: [
       { label: "20 см", price: 400 },
       { label: "30 см", price: 695 },
@@ -241,7 +241,7 @@ export const products: Product[] = [
     price: 540,
     weight: "260 г · 8 шт",
     badge: "Хит",
-    image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/roll-philadelphia.jpg",
   },
   {
     id: 203,
@@ -251,7 +251,7 @@ export const products: Product[] = [
     price: 460,
     weight: "240 г · 8 шт",
     badge: "Классика",
-    image: "https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/roll-california.jpg",
   },
   {
     id: 204,
@@ -261,7 +261,7 @@ export const products: Product[] = [
     price: 520,
     weight: "270 г · 8 шт",
     badge: "Тёплый",
-    image: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/roll-baked.jpg",
   },
   {
     id: 205,
@@ -271,7 +271,7 @@ export const products: Product[] = [
     price: 490,
     weight: "265 г · 8 шт",
     badge: "Горячий",
-    image: "https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/roll-tempura.jpg",
   },
   {
     id: 206,
@@ -280,7 +280,7 @@ export const products: Product[] = [
     description: "Нежное куриное филе, салат айсберг, творожный сыр, кунжут и фирменный соус цезарь",
     price: 390,
     weight: "240 г · 8 шт",
-    image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=1000&q=88",
+    image: "/images/roll-caesar.jpg",
   },
 
   // Супы
@@ -1204,7 +1204,7 @@ export default function Site() {
             <p>Горячая пицца из печи и свежие роллы с быстрой доставкой по Белорецку. Доставка — 249 ₽, бесплатно от 1 500 ₽.</p>
             <div>
               <a className="primary" href="#menu">
-                Заказать доставку <Icon name="arrow" />
+                Заказать доставку
               </a>
               <a className="text-link" href="tel:+79033116009">
                 Позвонить: 8 903 311-60-09
@@ -1321,7 +1321,7 @@ export default function Site() {
             </h2>
             <p>Готовим из свежих продуктов сразу после вашего заказа на ул. Ленина, 38 в Белорецке. Привезём горячую пиццу и нежные роллы прямо к вашему столу.</p>
             <a href="tel:+79033116009">
-              Заказать по телефону <Icon name="arrow" />
+              Заказать по телефону
             </a>
           </div>
           <div className="photo-stack reveal">
@@ -1342,20 +1342,20 @@ export default function Site() {
                 <em>Попробовать.</em>
               </h2>
             </div>
-            <p>Каждый вечер складывается из деталей: ярких овершейков с мармеладом, сочных стейков и душевных встреч.</p>
+            <p>Горячая пицца прямо из печи, свежие роллы и большие сеты для доставки домой или в офис.</p>
           </div>
           <div className="gallery-window reveal">
             <div className="gallery-track">
               {[
-                ["/images/overshakes.jpg", "Овершейки", "01"],
-                ["/images/tea-classic.jpg", "Классический чай", "02"],
-                ["/images/tea-seabuckthorn.jpg", "Авторский чай", "03"],
-                ["/images/salmon-steak.jpg", "Стейк из лосося", "04"],
-                ["/images/pasta-carbonara.jpg", "Паста Карбонара", "05"],
-                ["/images/strudel-classic.jpg", "Горячий штрудель", "06"],
+                ["/images/pizza-pepperoni.jpg", "Пепперони", "01"],
+                ["/images/hero-rolls.jpg", "Сет 7 вкусов", "02"],
+                ["/images/pizza-margarita.jpg", "Маргарита", "03"],
+                ["/images/roll-philadelphia.jpg", "Филадельфия", "04"],
+                ["/images/pizza-meat.jpg", "Мясное ассорти", "05"],
+                ["/images/roll-baked.jpg", "Запечённые роллы", "06"],
               ].map(([image, title, number], index) => (
                 <figure className={`gallery-card gallery-card-${index + 1}`} key={title}>
-                  <img src={asset(image)} alt={title} loading="lazy" />
+                  <img src={asset(image)} alt={title} />
                   <figcaption>
                     <span>{number}</span>
                     <b>{title}</b>
@@ -1367,25 +1367,25 @@ export default function Site() {
           <div className="gallery-ticker" aria-hidden="true">
             <div className="gallery-ticker-track">
               {[
-                { icon: "🍕", text: "Горячая пицца" },
-                { icon: "🍣", text: "Свежие роллы" },
-                { icon: "🚀", text: "Доставка 249 ₽" },
-                { icon: "🎁", text: "Бесплатно от 1 500 ₽" },
-                { icon: "🥢", text: "Фирменные сеты" },
-                { icon: "🧀", text: "Двойная моцарелла" },
-                { icon: "🔥", text: "Запечённые роллы" },
-                { icon: "💳", text: "Карта и СБП" },
-                { icon: "🍕", text: "Горячая пицца" },
-                { icon: "🍣", text: "Свежие роллы" },
-                { icon: "🚀", text: "Доставка 249 ₽" },
-                { icon: "🎁", text: "Бесплатно от 1 500 ₽" },
-                { icon: "🥢", text: "Фирменные сеты" },
-                { icon: "🧀", text: "Двойная моцарелла" },
-                { icon: "🔥", text: "Запечённые роллы" },
-                { icon: "💳", text: "Карта и СБП" },
+                { text: "Горячая пицца" },
+                { text: "Свежие роллы" },
+                { text: "Доставка 249 ₽" },
+                { text: "Бесплатно от 1 500 ₽" },
+                { text: "Фирменные сеты" },
+                { text: "Двойная моцарелла" },
+                { text: "Запечённые роллы" },
+                { text: "Карта и СБП" },
+                { text: "Горячая пицца" },
+                { text: "Свежие роллы" },
+                { text: "Доставка 249 ₽" },
+                { text: "Бесплатно от 1 500 ₽" },
+                { text: "Фирменные сеты" },
+                { text: "Двойная моцарелла" },
+                { text: "Запечённые роллы" },
+                { text: "Карта и СБП" },
               ].map((item, index) => (
                 <div className="ticker-pill" key={`${item.text}-${index}`}>
-                  <span className="ticker-icon">{item.icon}</span>
+                  <span className="ticker-dot" />
                   <span className="ticker-text">{item.text}</span>
                 </div>
               ))}
@@ -1402,9 +1402,9 @@ export default function Site() {
           </div>
           <div className="reason-list">
             {[
-              ["01", "🍕 Горячая пицца из печи", "Тонкое тесто, тягучая моцарелла и щедрая начинка — привозим в термосумках, чтобы пицца оставалась горячей."],
-              ["02", "🍣 Свежие роллы и сеты", "Классические, запечённые и темпура роллы готовим из-под ножа сразу после оформления вашего заказа."],
-              ["03", "🚀 Доставка 249 ₽ (бесплатно от 1 500 ₽)", "Доставляем по Белорецку от 45 минут. Оплата картой, через СБП или наличными при получении."],
+              ["01", "Горячая пицца из печи", "Тонкое тесто, тягучая моцарелла и щедрая начинка — привозим в термосумках, чтобы пицца оставалась горячей."],
+              ["02", "Свежие роллы и сеты", "Классические, запечённые и темпура роллы готовим из-под ножа сразу после оформления вашего заказа."],
+              ["03", "Доставка 249 ₽ (бесплатно от 1 500 ₽)", "Доставляем по Белорецку от 45 минут. Оплата картой, через СБП или наличными при получении."],
             ].map(([number, title, text], index) => (
               <article className="reason reveal" style={{ transitionDelay: `${index * 90}ms` }} key={number}>
                 <span>{number}</span>
@@ -1412,7 +1412,6 @@ export default function Site() {
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </div>
-                <Icon name="arrow" size={19} />
               </article>
             ))}
           </div>
@@ -1449,7 +1448,7 @@ export default function Site() {
           <h2>Горячая пицца и свежие роллы — к вашему столу</h2>
           <p>От 45 минут по Белорецку. Доставка 249 ₽, бесплатно при заказе от 1 500 ₽.</p>
           <button onClick={() => document.querySelector("#menu")?.scrollIntoView({ behavior: "smooth" })}>
-            Собрать заказ <Icon name="arrow" />
+            Собрать заказ
           </button>
         </section>
       </main>
@@ -1462,9 +1461,9 @@ export default function Site() {
           </a>
           <p>Доставка пиццы и роллов в Белорецке</p>
           <span style={{ display: "block", marginTop: "10px", lineHeight: "1.7", color: "rgba(255,255,255,.7)" }}>
-            🍕 Горячая пицца (20, 30, 35 см)<br />
-            🍣 Свежие роллы и сеты<br />
-            🚀 Доставка по городу — 249 ₽ (бесплатно от 1 500 ₽)
+            Горячая пицца (20, 30, 35 см)<br />
+            Свежие роллы и сеты<br />
+            Доставка по городу — 249 ₽ (бесплатно от 1 500 ₽)
           </span>
         </div>
         <div>
@@ -1481,7 +1480,7 @@ export default function Site() {
             title="Вход в терминал столика"
             style={{ marginTop: "12px", display: "inline-block", opacity: 0.35, fontSize: "11px", color: "rgba(255,255,255,0.6)", textDecoration: "none" }}
           >
-            🔒 Терминал (tabletzakazeda)
+            Терминал (tabletzakazeda)
           </a>
         </div>
       </footer>
@@ -1549,7 +1548,7 @@ export default function Site() {
                 </div>
 
                 <button className="primary wide" onClick={() => setCheckout(true)}>
-                  Оформить заказ <Icon name="arrow" />
+                  Оформить заказ
                 </button>
                 <small className="payment-note">Карта · СБП · наличные при получении</small>
               </>
