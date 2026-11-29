@@ -33,6 +33,8 @@ nav a:hover { color:var(--green); background:rgba(29,90,67,.07); }
 .hero { position:relative; min-height:760px; height:100svh; color:white; isolation:isolate; overflow:hidden; background:#071e17; }
 .hero-dish { position:absolute; z-index:1; pointer-events:none; user-select:none; top:50%; width:clamp(380px, 36vw, 620px); filter:drop-shadow(0 25px 55px rgba(0,0,0,.85)) drop-shadow(0 8px 22px rgba(0,0,0,.6)); will-change:transform,opacity; }
 .hero-dish img { display:block; width:100%; height:auto; object-fit:contain; }
+.hero-dish-rolls { width:auto; }
+.hero-dish-rolls img { border-radius:26px; max-height:66vh; width:auto; object-fit:cover; }
 .hero-dish-left { left:clamp(-160px, -7vw, -40px); opacity:0; transform:translateY(-50%) translateX(-140%); animation:heroSlideLeft 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards; }
 .hero-dish-right { right:clamp(-160px, -7vw, -40px); opacity:0; transform:translateY(-50%) translateX(140%); animation:heroSlideRight 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards; }
 @keyframes heroSlideLeft { 0% { opacity:0; transform:translateY(-50%) translateX(-140%); } 100% { opacity:1; transform:translateY(-50%) translateX(0); } }

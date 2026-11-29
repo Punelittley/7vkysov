@@ -9,7 +9,7 @@ export const asset = (url: string) => {
   return `${cleanBase}${cleanUrl}`;
 };
 
-export type Category = "Все" | "Пицца" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
+export type Category = "Все" | "Пицца" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
 
 export type RealOrderItem = {
   id: number;
@@ -44,7 +44,7 @@ export type SizeOption = {
 export type Product = {
   id: number;
   name: string;
-  category: "Пицца" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
+  category: "Пицца" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
   description: string;
   price: number;
   weight?: string;
@@ -220,6 +220,67 @@ export const products: Product[] = [
       { label: "30 см", price: 695 },
       { label: "35 см", price: 850 },
     ],
+  },
+
+  // Роллы
+  {
+    id: 201,
+    name: "Сет «7 вкусов»",
+    category: "Роллы",
+    description: "Большой фирменный сет: Калифорния с икрой масаго, нежные роллы под сырным соусом, с кунжутом, классика с лососем и огурцом. Имбирь и васаби в комплекте",
+    price: 1690,
+    weight: "1200 г · 48 шт",
+    badge: "Хит доставки",
+    image: "/images/hero-rolls.jpg",
+  },
+  {
+    id: 202,
+    name: "Филадельфия классик",
+    category: "Роллы",
+    description: "Свежий охлаждённый лосось, нежный сливочный сыр креметте, хрустящий огурец и рис для суши",
+    price: 540,
+    weight: "260 г · 8 шт",
+    badge: "Хит",
+    image: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=1000&q=88",
+  },
+  {
+    id: 203,
+    name: "Калифорния в икре масаго",
+    category: "Роллы",
+    description: "Снежный краб, свежий огурец, нежный авокадо и хрустящая икра летучей рыбы масаго",
+    price: 460,
+    weight: "240 г · 8 шт",
+    badge: "Классика",
+    image: "https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=1000&q=88",
+  },
+  {
+    id: 204,
+    name: "Запечённый ролл с лососем",
+    category: "Роллы",
+    description: "Тёплый ролл с лососем, сливочным сыром и огурцом под фирменной запечённой сырной шапочкой",
+    price: 520,
+    weight: "270 г · 8 шт",
+    badge: "Тёплый",
+    image: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=1000&q=88",
+  },
+  {
+    id: 205,
+    name: "Темпура с креветкой",
+    category: "Роллы",
+    description: "Хрустящий горячий ролл в кляре с тигровой креветкой, творожным сыром и соусом унаги",
+    price: 490,
+    weight: "265 г · 8 шт",
+    badge: "Горячий",
+    image: "https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=1000&q=88",
+  },
+  {
+    id: 206,
+    name: "Цезарь ролл с курицей",
+    category: "Роллы",
+    description: "Нежное куриное филе, салат айсберг, творожный сыр, кунжут и фирменный соус цезарь",
+    price: 390,
+    weight: "240 г · 8 шт",
+    image: "https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=1000&q=88",
   },
 
   // Супы
@@ -951,7 +1012,10 @@ export const products: Product[] = [
   },
 ];
 
-const categories: Category[] = ["Все", "Пицца", "Закуски", "Салаты", "Супы", "Горячее", "Паста", "Кофе", "Коктейли и Овершейки", "Авторский чай", "Классический чай", "Лимонады", "Десерты"];
+// Временно скрыты категории до запуска полного меню через 1–1.5 месяца:
+// const fullCategories: Category[] = ["Все", "Пицца", "Роллы", "Закуски", "Салаты", "Супы", "Горячее", "Паста", "Кофе", "Коктейли и Овершейки", "Авторский чай", "Классический чай", "Лимонады", "Десерты"];
+const categories: Category[] = ["Все", "Пицца", "Роллы"];
+const activeCategorySet = new Set<Category>(["Пицца", "Роллы"]);
 
 function Icon({ name, size = 20 }: { name: "cart" | "arrow" | "close" | "minus" | "plus" | "check" | "phone" | "pin"; size?: number }) {
   const paths = {
@@ -1038,9 +1102,13 @@ export default function Site() {
     }), { threshold: .12 });
     document.querySelectorAll(".reveal").forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, []);
+  }, [category]);
 
-  const visible = category === "Все" ? products : products.filter((p) => p.category === category);
+  const activeProducts = useMemo(
+    () => products.filter((p) => activeCategorySet.has(p.category)),
+    []
+  );
+  const visible = category === "Все" ? activeProducts : activeProducts.filter((p) => p.category === category);
 
   const cartItems = useMemo(() => {
     return Object.entries(cart)
@@ -1072,7 +1140,7 @@ export default function Site() {
 
   const count = useMemo(() => cartItems.reduce((sum, item) => sum + item.quantity, 0), [cartItems]);
   const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.itemTotal, 0), [cartItems]);
-  const delivery = subtotal > 0 && subtotal < 1500 ? 199 : 0;
+  const delivery = subtotal > 0 && subtotal < 1500 ? 249 : 0;
   const total = subtotal + delivery;
 
   const changeCart = (key: string, amount: number) => {
@@ -1103,9 +1171,9 @@ export default function Site() {
             <Icon name="pin" size={14} />
             <span>ул. Ленина, 38</span>
           </a>
-          <a href="tel:+79639011818" className="topbar-badge topbar-badge-phone">
+          <a href="tel:+79033116009" className="topbar-badge topbar-badge-phone">
             <Icon name="phone" size={14} />
-            <span>8 963 901-18-18</span>
+            <span>8 903 311-60-09</span>
           </a>
           <button className="cart-button" onClick={() => setCartOpen(true)} aria-label="Корзина">
             <Icon name="cart" size={17} />
@@ -1117,12 +1185,12 @@ export default function Site() {
 
       <main id="top">
         <section className="hero">
-          <img src={asset("/images/restaurant-table-hero.webp")} alt="Ужин в ресторане Семь вкусов" />
+          <img src={asset("/images/restaurant-table-hero.webp")} alt="Доставка пиццы и роллов Семь вкусов" />
           <div className="hero-shade" />
 
           {/* Symmetrical parallel dishes */}
-          <div className="hero-dish hero-dish-left" aria-hidden="true">
-            <img src={asset("/images/hero-salad.webp")} alt="Салат Цезарь с лососем" />
+          <div className="hero-dish hero-dish-left hero-dish-rolls" aria-hidden="true">
+            <img src={asset("/images/hero-rolls.jpg")} alt="Сет свежих роллов" />
           </div>
           <div className="hero-dish hero-dish-right" aria-hidden="true">
             <img src={asset("/images/hero-pizza.webp")} alt="Пицца Пепперони" />
@@ -1130,22 +1198,23 @@ export default function Site() {
 
           <div className="hero-copy">
             <h1>
-              Вкусные встречи<br />
-              <em>начинаются здесь</em>
+              Доставка пиццы и роллов<br />
+              <em>к вашему столу</em>
             </h1>
-            <p>Грандиозные овершейки, ароматный кофе, классический и авторский чай, сочные горячие блюда, паста и десерты.</p>
+            <p>Горячая пицца из печи и свежие роллы с быстрой доставкой по Белорецку. Доставка — 249 ₽, бесплатно от 1 500 ₽.</p>
             <div>
               <a className="primary" href="#menu">
-                Выбрать блюда <Icon name="arrow" />
+                Заказать доставку <Icon name="arrow" />
               </a>
-              <a className="text-link" href="tel:+79639011818">
-                Забронировать стол
+              <a className="text-link" href="tel:+79033116009">
+                Позвонить: 8 903 311-60-09
               </a>
             </div>
           </div>
           <div className="hero-meta">
             <span><b>5.0</b> оценка гостей</span>
-            <span><b>45 мин</b> средняя доставка</span>
+            <span><b>249 ₽</b> доставка по городу</span>
+            <span><b>от 45 мин</b> время доставки</span>
           </div>
         </section>
 
@@ -1247,20 +1316,20 @@ export default function Site() {
         <section className="story" id="about">
           <div className="story-copy reveal">
             <h2>
-              Место, куда<br />
-              <em>хочется вернуться</em>
+              Горячая пицца и роллы<br />
+              <em>с доставкой на дом</em>
             </h2>
-            <p>Кафе «7 вкусов» — уютно, вкусно, по‑домашнему. Ждем вас на ул. Ленина, 38 в Белорецке: на аппетитный бизнес-ланч в обед, душевный семейный ужин или тёплый вечер в кругу друзей.</p>
-            <a href="tel:+79639011818">
-              Забронировать стол <Icon name="arrow" />
+            <p>Готовим из свежих продуктов сразу после вашего заказа на ул. Ленина, 38 в Белорецке. Привезём горячую пиццу и нежные роллы прямо к вашему столу.</p>
+            <a href="tel:+79033116009">
+              Заказать по телефону <Icon name="arrow" />
             </a>
           </div>
           <div className="photo-stack reveal">
             <figure>
-              <img src={asset("/images/overshakes.jpg")} alt="Праздничные овершейки" />
+              <img src={asset("/images/pizza-pepperoni.jpg")} alt="Пицца Пепперони" />
             </figure>
             <figure>
-              <img src={asset("/images/tea-classic.jpg")} alt="Классический чай" />
+              <img src={asset("/images/hero-rolls.jpg")} alt="Сет свежих роллов" />
             </figure>
           </div>
         </section>
@@ -1298,22 +1367,22 @@ export default function Site() {
           <div className="gallery-ticker" aria-hidden="true">
             <div className="gallery-ticker-track">
               {[
-                { icon: "🍹", text: "Овершейки и коктейли" },
-                { icon: "🍃", text: "Листовой чай" },
-                { icon: "🥩", text: "Горячие блюда" },
-                { icon: "🥐", text: "Свежая выпечка" },
-                { icon: "🍕", text: "Римская пицца" },
-                { icon: "☕", text: "Ароматный кофе" },
-                { icon: "🍝", text: "Домашняя паста" },
-                { icon: "🍰", text: "Фирменные десерты" },
-                { icon: "🍹", text: "Овершейки и коктейли" },
-                { icon: "🍃", text: "Листовой чай" },
-                { icon: "🥩", text: "Горячие блюда" },
-                { icon: "🥐", text: "Свежая выпечка" },
-                { icon: "🍕", text: "Римская пицца" },
-                { icon: "☕", text: "Ароматный кофе" },
-                { icon: "🍝", text: "Домашняя паста" },
-                { icon: "🍰", text: "Фирменные десерты" },
+                { icon: "🍕", text: "Горячая пицца" },
+                { icon: "🍣", text: "Свежие роллы" },
+                { icon: "🚀", text: "Доставка 249 ₽" },
+                { icon: "🎁", text: "Бесплатно от 1 500 ₽" },
+                { icon: "🥢", text: "Фирменные сеты" },
+                { icon: "🧀", text: "Двойная моцарелла" },
+                { icon: "🔥", text: "Запечённые роллы" },
+                { icon: "💳", text: "Карта и СБП" },
+                { icon: "🍕", text: "Горячая пицца" },
+                { icon: "🍣", text: "Свежие роллы" },
+                { icon: "🚀", text: "Доставка 249 ₽" },
+                { icon: "🎁", text: "Бесплатно от 1 500 ₽" },
+                { icon: "🥢", text: "Фирменные сеты" },
+                { icon: "🧀", text: "Двойная моцарелла" },
+                { icon: "🔥", text: "Запечённые роллы" },
+                { icon: "💳", text: "Карта и СБП" },
               ].map((item, index) => (
                 <div className="ticker-pill" key={`${item.text}-${index}`}>
                   <span className="ticker-icon">{item.icon}</span>
@@ -1327,15 +1396,15 @@ export default function Site() {
         <section className="reasons">
           <div className="reasons-intro reveal">
             <h2>
-              Уютно, вкусно,<br />
-              <em>по‑домашнему</em>
+              Быстрая доставка<br />
+              <em>по Белорецку</em>
             </h2>
           </div>
           <div className="reason-list">
             {[
-              ["01", "🥗 Бизнес-ланч с 12:00 до 15:00 (будни)", "С понедельника по пятницу готовим сытные, сбалансированные комплексные обеды в самом центре Белорецка."],
-              ["02", "🍷 Вечера с семьёй и друзьями", "Тёплая атмосфера, открытая кухня, авторский чай, сочные горячие блюда, пицца и праздничные овершейки для душевного отдыха."],
-              ["03", "🚀 Быстрая доставка по городу", "От 45 минут по Белорецку. Бережно доставим любимые блюда, напитки и десерты прямо к вашему столу."],
+              ["01", "🍕 Горячая пицца из печи", "Тонкое тесто, тягучая моцарелла и щедрая начинка — привозим в термосумках, чтобы пицца оставалась горячей."],
+              ["02", "🍣 Свежие роллы и сеты", "Классические, запечённые и темпура роллы готовим из-под ножа сразу после оформления вашего заказа."],
+              ["03", "🚀 Доставка 249 ₽ (бесплатно от 1 500 ₽)", "Доставляем по Белорецку от 45 минут. Оплата картой, через СБП или наличными при получении."],
             ].map(([number, title, text], index) => (
               <article className="reason reveal" style={{ transitionDelay: `${index * 90}ms` }} key={number}>
                 <span>{number}</span>
@@ -1376,9 +1445,9 @@ export default function Site() {
             backgroundImage: `linear-gradient(90deg,rgba(9,36,28,.88),rgba(9,36,28,.25)), url(${asset('/images/editorial-menu-table.webp')})`,
           }}
         >
-          <span>Доставка</span>
-          <h2>Праздник и свежесть — к вашему столу</h2>
-          <p>От 45 минут по Белорецку. Бесплатно при заказе от 1 500 ₽.</p>
+          <span>Доставка пиццы и роллов</span>
+          <h2>Горячая пицца и свежие роллы — к вашему столу</h2>
+          <p>От 45 минут по Белорецку. Доставка 249 ₽, бесплатно при заказе от 1 500 ₽.</p>
           <button onClick={() => document.querySelector("#menu")?.scrollIntoView({ behavior: "smooth" })}>
             Собрать заказ <Icon name="arrow" />
           </button>
@@ -1391,16 +1460,16 @@ export default function Site() {
             <img src={asset("/images/logo.webp")} alt="7 вкусов" style={{ width: "46px", height: "46px", borderRadius: "50%", background: "white", padding: "2px" }} />
             <span>7 вкусов</span>
           </a>
-          <p>Кафе «7 вкусов» — уютно, вкусно, по‑домашнему</p>
+          <p>Доставка пиццы и роллов в Белорецке</p>
           <span style={{ display: "block", marginTop: "10px", lineHeight: "1.7", color: "rgba(255,255,255,.7)" }}>
-            🥗 Бизнес-ланч с 12:00 до 15:00 (будни)<br />
-            🍷 Вечера с семьёй и друзьями<br />
-            🚀 Доставка по городу от 45 минут
+            🍕 Горячая пицца (20, 30, 35 см)<br />
+            🍣 Свежие роллы и сеты<br />
+            🚀 Доставка по городу — 249 ₽ (бесплатно от 1 500 ₽)
           </span>
         </div>
         <div>
-          <small>Бронь столов и доставка</small>
-          <a href="tel:+79639011818">8 963 901-18-18</a>
+          <small>Приём заказов и доставка</small>
+          <a href="tel:+79033116009">8 903 311-60-09</a>
           <span>Ежедневно для вас</span>
         </div>
         <div>
@@ -1433,7 +1502,7 @@ export default function Site() {
               <div className="empty">
                 <Icon name="cart" size={36} />
                 <h3>Здесь пока пусто</h3>
-                <p>Добавьте овершейки, коктейли, блюда или напитки из меню.</p>
+                <p>Добавьте пиццу, роллы или сеты из меню для доставки.</p>
                 <button className="primary" onClick={() => setCartOpen(false)}>
                   Выбрать позиции
                 </button>
@@ -1507,7 +1576,7 @@ export default function Site() {
                   <Icon name="check" size={30} />
                 </span>
                 <h2>Заказ оформлен!</h2>
-                <p>Мы получили ваш заказ и уже готовим овершейки и блюда.</p>
+                <p>Мы получили ваш заказ и уже готовим пиццу и роллы к доставке.</p>
                 <button
                   className="primary"
                   onClick={() => {
@@ -1541,16 +1610,16 @@ export default function Site() {
                     <input
                       required
                       type="tel"
-                      placeholder="+7 (963) 901-18-18"
+                      placeholder="+7 (903) 311-60-09"
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                     />
                   </label>
                   <label>
-                    Адрес доставки (или номер столика / самовывоз)
+                    Адрес доставки
                     <input
                       required
-                      placeholder="ул. Ленина, 38 / Стол №... / Самовывоз"
+                      placeholder="ул. Ленина, 38, кв. ..."
                       value={customerAddress}
                       onChange={(e) => setCustomerAddress(e.target.value)}
                     />
