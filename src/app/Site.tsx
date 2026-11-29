@@ -62,7 +62,7 @@ export const products: Product[] = [
     description: "Ветчина, нежный карбонад, пикантные колбаски салями, чесночный соус и тягучая моцарелла",
     price: 450,
     badge: "Сытно",
-    image: "/images/pizza-meat.jpg",
+    image: "/images/pizza-meat.webp",
     sizes: [
       { label: "20 см", price: 450 },
       { label: "30 см", price: 810 },
@@ -76,7 +76,7 @@ export const products: Product[] = [
     description: "Ветчина, сочный карбонад, колбаски салями, свежие шампиньоны, фирменный томатный соус и моцарелла",
     price: 460,
     badge: "Хит",
-    image: "/images/pizza-gourmet.jpg",
+    image: "/images/pizza-gourmet.webp",
     sizes: [
       { label: "20 см", price: 460 },
       { label: "30 см", price: 815 },
@@ -90,7 +90,7 @@ export const products: Product[] = [
     description: "Острые колбаски пепперони, пряный томатный соус и двойная порция расплавленного сыра моцарелла",
     price: 470,
     badge: "Хит",
-    image: "/images/pizza-pepperoni.jpg",
+    image: "/images/pizza-pepperoni.webp",
     sizes: [
       { label: "20 см", price: 470 },
       { label: "30 см", price: 810 },
@@ -104,7 +104,7 @@ export const products: Product[] = [
     description: "Ароматная копченая курочка, шампиньоны, спелые томаты, сыр моцарелла и фирменный томатный соус",
     price: 430,
     badge: "Любимое",
-    image: "/images/pizza-gourmet.jpg",
+    image: "/images/pizza-gourmet.webp",
     sizes: [
       { label: "20 см", price: 430 },
       { label: "30 см", price: 715 },
@@ -118,7 +118,7 @@ export const products: Product[] = [
     description: "Охотничьи колбаски, хрустящий бекон, пепперони, маринованные огурчики, томатный соус и сыр моцарелла",
     price: 540,
     badge: "XXL",
-    image: "/images/pizza-pepperoni.jpg",
+    image: "/images/pizza-pepperoni.webp",
     sizes: [
       { label: "20 см", price: 540 },
       { label: "30 см", price: 990 },
@@ -131,7 +131,7 @@ export const products: Product[] = [
     category: "Пицца",
     description: "Нежная ветчина, отборные шампиньоны, сливочный грибной соус и золотистая сырная корочка моцареллы",
     price: 430,
-    image: "/images/pizza-palermo.jpg",
+    image: "/images/pizza-palermo.webp",
     sizes: [
       { label: "20 см", price: 430 },
       { label: "30 см", price: 715 },
@@ -145,7 +145,7 @@ export const products: Product[] = [
     description: "Двойная порция сливочной моцареллы, пикантные кусочки брынзы и ароматный сырный соус",
     price: 470,
     badge: "Сырная",
-    image: "/images/pizza-cheese.jpg",
+    image: "/images/pizza-cheese.webp",
     sizes: [
       { label: "20 см", price: 470 },
       { label: "30 см", price: 850 },
@@ -159,7 +159,7 @@ export const products: Product[] = [
     description: "Копченая курочка, сочный бекон, красный крымский лук, дымный соус барбекю, томаты и моцарелла",
     price: 430,
     badge: "Барбекю",
-    image: "/images/pizza-bbq.jpg",
+    image: "/images/pizza-bbq.webp",
     sizes: [
       { label: "20 см", price: 430 },
       { label: "30 см", price: 730 },
@@ -172,7 +172,7 @@ export const products: Product[] = [
     category: "Пицца",
     description: "Щедрая порция свежих шампиньонов, нежный сливочно-грибной соус и расплавленная моцарелла",
     price: 430,
-    image: "/images/pizza-palermo.jpg",
+    image: "/images/pizza-palermo.webp",
     sizes: [
       { label: "20 см", price: 430 },
       { label: "30 см", price: 810 },
@@ -186,7 +186,7 @@ export const products: Product[] = [
     description: "Сладкий болгарский перец, шампиньоны, рассольная брынза, маслины, сыр моцарелла и томатный соус",
     price: 440,
     badge: "Средиземноморская",
-    image: "/images/pizza-sicily.jpg",
+    image: "/images/pizza-sicily.webp",
     sizes: [
       { label: "20 см", price: 440 },
       { label: "30 см", price: 780 },
@@ -200,7 +200,7 @@ export const products: Product[] = [
     description: "Классическая итальянская пицца: пряный томатный соус, сочные спелые томаты и нежная моцарелла",
     price: 345,
     badge: "Классика",
-    image: "/images/pizza-margarita.jpg",
+    image: "/images/pizza-margarita.webp",
     sizes: [
       { label: "20 см", price: 345 },
       { label: "30 см", price: 575 },
@@ -214,7 +214,7 @@ export const products: Product[] = [
     description: "Сочные кусочки ананаса, копченое куриное филе, томатный соус и тягучий сыр моцарелла",
     price: 400,
     badge: "Хит",
-    image: "/images/pizza-bbq.jpg",
+    image: "/images/pizza-bbq.webp",
     sizes: [
       { label: "20 см", price: 400 },
       { label: "30 см", price: 695 },
@@ -231,7 +231,7 @@ export const products: Product[] = [
     price: 1690,
     weight: "1200 г · 48 шт",
     badge: "Хит доставки",
-    image: "/images/hero-rolls.jpg",
+    image: "/images/hero-rolls.webp",
   },
   {
     id: 202,
@@ -241,7 +241,7 @@ export const products: Product[] = [
     price: 540,
     weight: "260 г · 8 шт",
     badge: "Хит",
-    image: "/images/roll-philadelphia.jpg",
+    image: "/images/roll-philadelphia.webp",
   },
   {
     id: 203,
@@ -251,7 +251,7 @@ export const products: Product[] = [
     price: 460,
     weight: "240 г · 8 шт",
     badge: "Классика",
-    image: "/images/roll-california.jpg",
+    image: "/images/roll-california.webp",
   },
   {
     id: 204,
@@ -261,7 +261,7 @@ export const products: Product[] = [
     price: 520,
     weight: "270 г · 8 шт",
     badge: "Тёплый",
-    image: "/images/roll-baked.jpg",
+    image: "/images/roll-baked.webp",
   },
   {
     id: 205,
@@ -271,7 +271,7 @@ export const products: Product[] = [
     price: 490,
     weight: "265 г · 8 шт",
     badge: "Горячий",
-    image: "/images/roll-tempura.jpg",
+    image: "/images/roll-tempura.webp",
   },
   {
     id: 206,
@@ -280,7 +280,7 @@ export const products: Product[] = [
     description: "Нежное куриное филе, салат айсберг, творожный сыр, кунжут и фирменный соус цезарь",
     price: 390,
     weight: "240 г · 8 шт",
-    image: "/images/roll-caesar.jpg",
+    image: "/images/roll-caesar.webp",
   },
 
   // Супы
@@ -1190,10 +1190,10 @@ export default function Site() {
 
           {/* Symmetrical parallel dishes */}
           <div className="hero-dish hero-dish-left hero-dish-rolls" aria-hidden="true">
-            <img src={asset("/images/hero-rolls.jpg")} alt="Сет свежих роллов" />
+            <img src={asset("/images/hero-rolls.webp")} alt="Сет свежих роллов" fetchPriority="high" />
           </div>
           <div className="hero-dish hero-dish-right" aria-hidden="true">
-            <img src={asset("/images/hero-pizza.webp")} alt="Пицца Пепперони" />
+            <img src={asset("/images/hero-pizza.webp")} alt="Пицца Пепперони" fetchPriority="high" />
           </div>
 
           <div className="hero-copy">
@@ -1241,7 +1241,7 @@ export default function Site() {
           </div>
 
           <div className="product-grid">
-            {visible.map((product) => {
+            {visible.map((product, index) => {
               const hasSizes = (product.sizes?.length ?? 0) > 1;
               const activeSize = selectedSizes[product.id] || product.sizes?.[0]?.label;
               const sizeOption = product.sizes?.find((s) => s.label === activeSize);
@@ -1252,7 +1252,12 @@ export default function Site() {
               return (
                 <article className="product-card reveal" key={product.id}>
                   <div className="product-image">
-                    <img src={asset(product.image)} alt={product.name} />
+                    <img
+                      src={asset(product.image)}
+                      alt={product.name}
+                      loading={index >= 3 ? "lazy" : "eager"}
+                      decoding="async"
+                    />
                     {product.badge && <span>{product.badge}</span>}
                   </div>
                   <div className="product-info">
@@ -1326,10 +1331,10 @@ export default function Site() {
           </div>
           <div className="photo-stack reveal">
             <figure>
-              <img src={asset("/images/pizza-pepperoni.jpg")} alt="Пицца Пепперони" />
+              <img src={asset("/images/pizza-pepperoni.webp")} alt="Пицца Пепперони" loading="lazy" decoding="async" />
             </figure>
             <figure>
-              <img src={asset("/images/hero-rolls.jpg")} alt="Сет свежих роллов" />
+              <img src={asset("/images/hero-rolls.webp")} alt="Сет свежих роллов" loading="lazy" decoding="async" />
             </figure>
           </div>
         </section>
@@ -1347,15 +1352,15 @@ export default function Site() {
           <div className="gallery-window reveal">
             <div className="gallery-track">
               {[
-                ["/images/pizza-pepperoni.jpg", "Пепперони", "01"],
-                ["/images/hero-rolls.jpg", "Сет 7 вкусов", "02"],
-                ["/images/pizza-margarita.jpg", "Маргарита", "03"],
-                ["/images/roll-philadelphia.jpg", "Филадельфия", "04"],
-                ["/images/pizza-meat.jpg", "Мясное ассорти", "05"],
-                ["/images/roll-baked.jpg", "Запечённые роллы", "06"],
+                ["/images/pizza-pepperoni.webp", "Пепперони", "01"],
+                ["/images/hero-rolls.webp", "Сет 7 вкусов", "02"],
+                ["/images/pizza-margarita.webp", "Маргарита", "03"],
+                ["/images/roll-philadelphia.webp", "Филадельфия", "04"],
+                ["/images/pizza-meat.webp", "Мясное ассорти", "05"],
+                ["/images/roll-baked.webp", "Запечённые роллы", "06"],
               ].map(([image, title, number], index) => (
                 <figure className={`gallery-card gallery-card-${index + 1}`} key={title}>
-                  <img src={asset(image)} alt={title} />
+                  <img src={asset(image)} alt={title} decoding="async" />
                   <figcaption>
                     <span>{number}</span>
                     <b>{title}</b>
