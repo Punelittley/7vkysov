@@ -9,7 +9,7 @@ export const asset = (url: string) => {
   return `${cleanBase}${cleanUrl}`;
 };
 
-export type Category = "Все" | "Пицца" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
+export type Category = "Все" | "Пицца" | "Холодные роллы" | "Запечённые" | "Темпурные роллы" | "Хосомаки" | "Сеты" | "Соусы" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
 
 export type RealOrderItem = {
   id: number;
@@ -44,7 +44,7 @@ export type SizeOption = {
 export type Product = {
   id: number;
   name: string;
-  category: "Пицца" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
+  category: "Пицца" | "Холодные роллы" | "Запечённые" | "Темпурные роллы" | "Хосомаки" | "Сеты" | "Соусы" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
   description: string;
   price: number;
   weight?: string;
@@ -222,21 +222,11 @@ export const products: Product[] = [
     ],
   },
 
-  // Роллы
-  {
-    id: 201,
-    name: "Сет «7 вкусов»",
-    category: "Роллы",
-    description: "Большой фирменный сет: Калифорния с икрой масаго, нежные роллы под сырным соусом, с кунжутом, классика с лососем и огурцом. Имбирь и васаби в комплекте",
-    price: 1690,
-    weight: "1200 г · 48 шт",
-    badge: "Хит доставки",
-    image: "/images/hero-rolls.webp",
-  },
+  // Холодные роллы
   {
     id: 202,
     name: "Филадельфия классик",
-    category: "Роллы",
+    category: "Холодные роллы",
     description: "Свежий охлаждённый лосось, нежный сливочный сыр креметте, хрустящий огурец и рис для суши",
     price: 540,
     weight: "260 г · 8 шт",
@@ -246,7 +236,7 @@ export const products: Product[] = [
   {
     id: 203,
     name: "Калифорния в икре масаго",
-    category: "Роллы",
+    category: "Холодные роллы",
     description: "Снежный краб, свежий огурец, нежный авокадо и хрустящая икра летучей рыбы масаго",
     price: 460,
     weight: "240 г · 8 шт",
@@ -254,9 +244,20 @@ export const products: Product[] = [
     image: "/images/roll-california.webp",
   },
   {
+    id: 206,
+    name: "Цезарь ролл с курицей",
+    category: "Холодные роллы",
+    description: "Нежное куриное филе, салат айсберг, творожный сыр, кунжут и фирменный соус цезарь",
+    price: 390,
+    weight: "240 г · 8 шт",
+    image: "/images/roll-caesar.webp",
+  },
+
+  // Запечённые
+  {
     id: 204,
     name: "Запечённый ролл с лососем",
-    category: "Роллы",
+    category: "Запечённые",
     description: "Тёплый ролл с лососем, сливочным сыром и огурцом под фирменной запечённой сырной шапочкой",
     price: 520,
     weight: "270 г · 8 шт",
@@ -264,9 +265,21 @@ export const products: Product[] = [
     image: "/images/roll-baked.webp",
   },
   {
+    id: 207,
+    name: "Запечённый с крабом и сыром",
+    category: "Запечённые",
+    description: "Снежный краб, огурец, нежный сливочный сыр и золотистая запечённая сырная шапочка с соусом унаги",
+    price: 480,
+    weight: "265 г · 8 шт",
+    badge: "Хит",
+    image: "/images/roll-baked.webp",
+  },
+
+  // Темпурные роллы
+  {
     id: 205,
     name: "Темпура с креветкой",
-    category: "Роллы",
+    category: "Темпурные роллы",
     description: "Хрустящий горячий ролл в кляре с тигровой креветкой, творожным сыром и соусом унаги",
     price: 490,
     weight: "265 г · 8 шт",
@@ -274,13 +287,102 @@ export const products: Product[] = [
     image: "/images/roll-tempura.webp",
   },
   {
-    id: 206,
-    name: "Цезарь ролл с курицей",
-    category: "Роллы",
-    description: "Нежное куриное филе, салат айсберг, творожный сыр, кунжут и фирменный соус цезарь",
-    price: 390,
-    weight: "240 г · 8 шт",
-    image: "/images/roll-caesar.webp",
+    id: 208,
+    name: "Темпура с лососем",
+    category: "Темпурные роллы",
+    description: "Обжаренный в хрустящей панировке ролл с нежным лососем, сливочным сыром и пикантным соусом",
+    price: 510,
+    weight: "270 г · 8 шт",
+    image: "/images/roll-tempura.webp",
+  },
+
+  // Хосомаки
+  {
+    id: 209,
+    name: "Хосомаки с лососем",
+    category: "Хосомаки",
+    description: "Классический мини-ролл в листе нори с охлаждённым лососем и рисом",
+    price: 260,
+    weight: "110 г · 6 шт",
+    image: "/images/roll-philadelphia.webp",
+  },
+  {
+    id: 210,
+    name: "Хосомаки с огурцом",
+    category: "Хосомаки",
+    description: "Лёгкий классический мини-ролл со свежим хрустящим огурцом и кунжутом",
+    price: 170,
+    weight: "105 г · 6 шт",
+    image: "/images/roll-california.webp",
+  },
+
+  // Сеты
+  {
+    id: 201,
+    name: "Сет «7 вкусов»",
+    category: "Сеты",
+    description: "Большой фирменный сет: Калифорния с икрой масаго, нежные роллы под сырным соусом, с кунжутом, классика с лососем и огурцом. Имбирь и васаби в комплекте",
+    price: 1690,
+    weight: "1200 г · 48 шт",
+    badge: "Хит доставки",
+    image: "/images/hero-rolls.webp",
+  },
+  {
+    id: 211,
+    name: "Сет «Тёплый вечер»",
+    category: "Сеты",
+    description: "Набор для компании: запечённые и темпурные роллы с лососем, креветкой и нежным крабом под соусом унаги",
+    price: 1390,
+    weight: "820 г · 24 шт",
+    badge: "Выгодно",
+    image: "/images/roll-baked.webp",
+  },
+
+  // Соусы
+  {
+    id: 301,
+    name: "Чесночный соус",
+    category: "Соусы",
+    description: "Нежный сливочно-чесночный соус к пицце и горячим роллам",
+    price: 45,
+    weight: "40 г",
+    image: "/images/sauce-garlic.webp",
+  },
+  {
+    id: 302,
+    name: "Барбекю соус",
+    category: "Соусы",
+    description: "Ароматный дымный соус барбекю для бортиков пиццы",
+    price: 45,
+    weight: "40 г",
+    image: "/images/sauce-bbq.webp",
+  },
+  {
+    id: 303,
+    name: "Спайси соус",
+    category: "Соусы",
+    description: "Фирменный острый кремовый соус для роллов и сетов",
+    price: 45,
+    weight: "40 г",
+    image: "/images/sauce-spicy.webp",
+  },
+  {
+    id: 304,
+    name: "Терияки соус",
+    category: "Соусы",
+    description: "Классический сладковато-пряный японский соус",
+    price: 45,
+    weight: "40 г",
+    image: "/images/sauce-teriyaki.webp",
+  },
+  {
+    id: 305,
+    name: "Унаги соус",
+    category: "Соусы",
+    description: "Густой карамелизированный соус для роллов и темпуры",
+    price: 45,
+    weight: "40 г",
+    image: "/images/sauce-unagi.webp",
   },
 
   // Супы
@@ -1013,9 +1115,9 @@ export const products: Product[] = [
 ];
 
 // Временно скрыты категории до запуска полного меню через 1–1.5 месяца:
-// const fullCategories: Category[] = ["Все", "Пицца", "Роллы", "Закуски", "Салаты", "Супы", "Горячее", "Паста", "Кофе", "Коктейли и Овершейки", "Авторский чай", "Классический чай", "Лимонады", "Десерты"];
-const categories: Category[] = ["Все", "Пицца", "Роллы"];
-const activeCategorySet = new Set<Category>(["Пицца", "Роллы"]);
+// const fullCategories: Category[] = ["Все", "Пицца", "Холодные роллы", "Запечённые", "Темпурные роллы", "Хосомаки", "Сеты", "Закуски", "Салаты", "Супы", "Горячее", "Паста", "Кофе", "Коктейли и Овершейки", "Авторский чай", "Классический чай", "Лимонады", "Десерты"];
+const categories: Category[] = ["Все", "Пицца", "Холодные роллы", "Запечённые", "Темпурные роллы", "Хосомаки", "Сеты"];
+const activeCategorySet = new Set<Category>(["Пицца", "Холодные роллы", "Запечённые", "Темпурные роллы", "Хосомаки", "Сеты"]);
 
 function Icon({ name, size = 20 }: { name: "cart" | "arrow" | "close" | "minus" | "plus" | "check" | "phone" | "pin"; size?: number }) {
   const paths = {
@@ -1106,6 +1208,10 @@ export default function Site() {
 
   const activeProducts = useMemo(
     () => products.filter((p) => activeCategorySet.has(p.category)),
+    []
+  );
+  const sauceProducts = useMemo(
+    () => products.filter((p) => p.category === "Соусы"),
     []
   );
   const visible = category === "Все" ? activeProducts : activeProducts.filter((p) => p.category === category);
@@ -1315,6 +1421,48 @@ export default function Site() {
                 </article>
               );
             })}
+          </div>
+
+          <div className="sauces-block reveal">
+            <div className="sauces-head">
+              <h3>Соусы к вашему заказу</h3>
+              <span>Дополнительно к пицце и роллам</span>
+            </div>
+            <div className="sauces-grid">
+              {sauceProducts.map((sauce) => {
+                const itemKey = `${sauce.id}`;
+                const inCartQty = cart[itemKey] ?? 0;
+
+                return (
+                  <article className="sauce-card" key={sauce.id}>
+                    <div className="sauce-image">
+                      <img src={asset(sauce.image)} alt={sauce.name} loading="lazy" decoding="async" />
+                    </div>
+                    <div className="sauce-info">
+                      <h4>{sauce.name}</h4>
+                      <div className="sauce-footer">
+                        <strong>{sauce.price} ₽</strong>
+                        {inCartQty > 0 ? (
+                          <div className="stepper sauce-stepper">
+                            <button onClick={() => changeCart(itemKey, -1)} aria-label="Уменьшить">
+                              <Icon name="minus" size={14} />
+                            </button>
+                            <span>{inCartQty}</span>
+                            <button onClick={() => changeCart(itemKey, 1)} aria-label="Увеличить">
+                              <Icon name="plus" size={14} />
+                            </button>
+                          </div>
+                        ) : (
+                          <button className="sauce-add" onClick={() => changeCart(itemKey, 1)} aria-label={`Добавить ${sauce.name}`}>
+                            <Icon name="plus" size={16} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           </div>
         </section>
 
