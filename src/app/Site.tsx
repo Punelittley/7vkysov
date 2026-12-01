@@ -54,6 +54,17 @@ export type Product = {
 };
 
 export const products: Product[] = [
+  // Временная позиция для тестовой оплаты (удалить после проверки эквайринга)
+  {
+    id: 999,
+    name: "Тестовая оплата",
+    category: "Пицца",
+    description: "Временная позиция на 10 ₽ для проверки работы онлайн-эквайринга",
+    price: 10,
+    badge: "Тест",
+    image: "/images/pizza-pepperoni.webp",
+  },
+
   // Пицца
   {
     id: 70,
@@ -1246,7 +1257,8 @@ export default function Site() {
 
   const count = useMemo(() => cartItems.reduce((sum, item) => sum + item.quantity, 0), [cartItems]);
   const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.itemTotal, 0), [cartItems]);
-  const delivery = subtotal > 0 && subtotal < 1500 ? 249 : 0;
+  const isTestOnly = cartItems.length > 0 && cartItems.every((item) => item.product.id === 999);
+  const delivery = !isTestOnly && subtotal > 0 && subtotal < 1500 ? 249 : 0;
   const total = subtotal + delivery;
 
   const changeCart = (key: string, amount: number) => {
