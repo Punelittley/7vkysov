@@ -74,6 +74,8 @@ footer { padding:60px max(24px,calc((100vw - 1180px)/2)); display:grid; grid-tem
 .size-selector button:hover { border-color:var(--green); }
 .size-selector button.active { background:var(--ink); color:white; border-color:var(--ink); }
 .cart-item-size { display:inline-block; font-size:11px; color:#71807b; margin-top:-2px; margin-bottom:2px; }
+.nutrition-line { margin-top:10px !important; padding-top:8px; border-top:1px dashed rgba(23,54,45,.12); font-size:11px; font-weight:600; color:#64756f; justify-content:flex-start !important; }
+.sauce-nutrition { font-size:10px; line-height:1.35; color:#71807b; font-weight:600; }
 .sauces-block { margin-top:64px; padding-top:44px; border-top:1px solid var(--line); }
 .sauces-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
 .sauces-head h3 { margin:0; font-size:clamp(24px,3vw,32px); letter-spacing:-.03em; color:var(--ink); }
