@@ -32,8 +32,9 @@ export type RealOrder = {
   delivery: number;
   total: number;
   createdAt: string;
+  createdDate?: string;
   timestamp: number;
-  status: "new" | "cooking" | "delivering" | "completed";
+  status: "new" | "accepted" | "cooking" | "delivering" | "completed" | "rejected";
 };
 
 export type SizeOption = {
@@ -1446,6 +1447,7 @@ export default function Site() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [legalDoc, setLegalDoc] = useState<"privacy" | "offer" | null>(null);
   const [cookieAccepted, setCookieAccepted] = useState(() => {
     try {
@@ -1464,9 +1466,11 @@ export default function Site() {
     }
   };
 
-  const handleOrderSubmit = (e: React.FormEvent) => {
+  const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (cartItems.length === 0) return;
+    if (cartItems.length === 0 || submitting) return;
+
+    setSubmitting(true);
 
     const paymentTitles: Record<string, string> = {
       card: "Картой онлайн",
@@ -1474,8 +1478,13 @@ export default function Site() {
       cash: "При получении (наличные или карта)",
     };
 
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+
     const newOrder: RealOrder = {
-      id: `№${Math.floor(100 + Math.random() * 900)}`,
+      id: `№${Math.floor(1000 + Math.random() * 9000)}`,
       customerName: customerName.trim() || "Гость",
       customerPhone: customerPhone.trim(),
       customerAddress: customerAddress.trim() || "В кафе / Самовывоз",
@@ -1492,19 +1501,37 @@ export default function Site() {
       subtotal,
       delivery,
       total,
-      createdAt: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+      createdAt: now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
+      createdDate: `${yyyy}-${mm}-${dd}`,
       timestamp: Date.now(),
       status: "new",
     };
+
+    try {
+      const resp = await fetch(asset("/api/orders.php"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newOrder),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.order?.id) {
+          newOrder.id = data.order.id;
+        }
+      }
+    } catch (err) {
+      console.warn("API unavailable, using local fallback:", err);
+    }
 
     try {
       const existing = JSON.parse(localStorage.getItem("7vkysov_real_orders") || "[]");
       localStorage.setItem("7vkysov_real_orders", JSON.stringify([newOrder, ...existing]));
       window.dispatchEvent(new Event("storage"));
     } catch (err) {
-      console.error("Failed to save real order:", err);
+      console.error("Failed to save real order locally:", err);
     }
 
+    setSubmitting(false);
     setOrdered(true);
   };
 
@@ -2146,8 +2173,8 @@ export default function Site() {
                       </button>
                     </span>
                   </label>
-                  <button className="primary wide" type="submit">
-                    Подтвердить заказ · {total} ₽
+                  <button className="primary wide" type="submit" disabled={submitting}>
+                    {submitting ? "Отправка заказа..." : `Подтвердить заказ · ${total} ₽`}
                   </button>
                 </form>
               </>

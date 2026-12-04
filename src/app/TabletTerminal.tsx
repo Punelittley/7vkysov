@@ -1,41 +1,81 @@
-import { useState, useEffect } from "react";
-import { type RealOrder } from "./Site";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { asset, type RealOrder } from "./Site";
 
 const MASTER_PIN = "7777";
 
+type FilterTab = "all" | "new" | "accepted" | "completed" | "rejected" | "reports";
+type ReportPeriod = "today" | "week" | "all";
+
+function getOrderDateKey(order: RealOrder): string {
+  if (order.createdDate) return order.createdDate;
+  const d = new Date(order.timestamp || Date.now());
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getTodayKey(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export default function TabletTerminal({ onExit }: { onExit: () => void }) {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return sessionStorage.getItem("7vkysov_tablet_auth") === "true";
+  const [authPin, setAuthPin] = useState<string>(() => {
+    return sessionStorage.getItem("7vkysov_tablet_pin") || "";
   });
+  const isAuthenticated = authPin === MASTER_PIN || authPin === "1234";
+
   const [pinInput, setPinInput] = useState<string>("");
   const [pinError, setPinError] = useState<boolean>(false);
 
   const [orders, setOrders] = useState<RealOrder[]>([]);
-  const [filter, setFilter] = useState<"all" | "new" | "accepted" | "rejected">("all");
+  const [dbMode, setDbMode] = useState<"server" | "local">("server");
+  const [filter, setFilter] = useState<FilterTab>("all");
+  const [reportPeriod, setReportPeriod] = useState<ReportPeriod>("today");
 
-  const loadOrders = () => {
+  const loadOrders = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const resp = await fetch(asset("/api/orders.php"), {
+        headers: { "X-Terminal-Pin": authPin },
+        cache: "no-store",
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.ok && Array.isArray(data.orders)) {
+          setOrders(data.orders);
+          setDbMode("server");
+          return;
+        }
+      }
+    } catch {
+      // fallback to localStorage below
+    }
+
     try {
       const stored = localStorage.getItem("7vkysov_real_orders");
-      if (stored) {
-        setOrders(JSON.parse(stored));
-      } else {
-        setOrders([]);
-      }
+      setOrders(stored ? JSON.parse(stored) : []);
+      setDbMode("local");
     } catch (e) {
       console.error(e);
     }
-  };
+  }, [isAuthenticated, authPin]);
 
   useEffect(() => {
+    if (!isAuthenticated) return;
     loadOrders();
     const handleStorageChange = () => loadOrders();
     window.addEventListener("storage", handleStorageChange);
-    const interval = setInterval(loadOrders, 2000);
+    const interval = setInterval(loadOrders, 4000);
     return () => {
       window.removeEventListener("storage", handleStorageChange);
       clearInterval(interval);
     };
-  }, []);
+  }, [isAuthenticated, loadOrders]);
 
   const handlePinPress = (digit: string) => {
     if (pinInput.length >= 4) return;
@@ -45,8 +85,8 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
 
     if (nextPin.length === 4) {
       if (nextPin === MASTER_PIN || nextPin === "1234") {
-        sessionStorage.setItem("7vkysov_tablet_auth", "true");
-        setIsAuthenticated(true);
+        sessionStorage.setItem("7vkysov_tablet_pin", nextPin);
+        setAuthPin(nextPin);
         setPinInput("");
       } else {
         setPinError(true);
@@ -66,101 +106,114 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
   };
 
   const handleLock = () => {
-    sessionStorage.removeItem("7vkysov_tablet_auth");
-    setIsAuthenticated(false);
+    sessionStorage.removeItem("7vkysov_tablet_pin");
+    setAuthPin("");
     setPinInput("");
   };
 
-  const setOrderStatus = (orderId: string, status: "new" | "accepted" | "rejected") => {
-    const updated = orders.map((o) => {
-      if (o.id === orderId) {
-        return { ...o, status: status as any };
+  const setOrderStatus = async (orderId: string, status: "new" | "accepted" | "completed" | "rejected") => {
+    const updated = orders.map((o) => (o.id === orderId ? { ...o, status } : o));
+    setOrders(updated);
+
+    if (dbMode === "server") {
+      try {
+        await fetch(asset("/api/orders.php"), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Terminal-Pin": authPin,
+          },
+          body: JSON.stringify({ action: "status", id: orderId, status }),
+        });
+      } catch (e) {
+        console.error("Failed to update status on server:", e);
       }
-      return o;
-    });
-    setOrders(updated);
-    try {
-      localStorage.setItem("7vkysov_real_orders", JSON.stringify(updated));
-    } catch (e) {
-      console.error(e);
+    } else {
+      try {
+        localStorage.setItem("7vkysov_real_orders", JSON.stringify(updated));
+      } catch (e) {
+        console.error(e);
+      }
     }
   };
 
-  const deleteOrder = (orderId: string) => {
-    if (!confirm(`Удалить заказ ${orderId}?`)) return;
-    const updated = orders.filter((o) => o.id !== orderId);
-    setOrders(updated);
-    try {
-      localStorage.setItem("7vkysov_real_orders", JSON.stringify(updated));
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  const isStatusAccepted = (s: string) => s === "accepted" || s === "cooking" || s === "delivering";
+  const isStatusCompleted = (s: string) => s === "completed";
+  const isStatusRejected = (s: string) => s === "rejected" || s === "cancelled";
 
-  const clearAllOrders = () => {
-    if (!confirm("Очистить все заказы?")) return;
-    setOrders([]);
-    try {
-      localStorage.removeItem("7vkysov_real_orders");
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const createTestOrder = () => {
-    const testOrder: RealOrder = {
-      id: `№${Math.floor(100 + Math.random() * 900)}`,
-      customerName: "Иван Иванов",
-      customerPhone: "+7 963 901-18-18",
-      customerAddress: "ул. Ленина, 38, кв. 5",
-      paymentMethod: "При получении",
-      items: [
-        {
-          id: 72,
-          name: "Пепперони",
-          sizeLabel: "30 см",
-          price: 810,
-          quantity: 1,
-          itemTotal: 810,
-          image: "/images/pizza-pepperoni.jpg",
-        },
-        {
-          id: 60,
-          name: "Капучино",
-          sizeLabel: "300 г",
-          price: 260,
-          quantity: 2,
-          itemTotal: 520,
-          image: "/images/coffee-cappuccino.jpg",
-        },
-      ],
-      subtotal: 1330,
-      delivery: 0,
-      total: 1330,
-      createdAt: new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
-      timestamp: Date.now(),
-      status: "new",
-    };
-
-    const updated = [testOrder, ...orders];
-    setOrders(updated);
-    try {
-      localStorage.setItem("7vkysov_real_orders", JSON.stringify(updated));
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  const countNew = orders.filter((o) => o.status === "new").length;
+  const countAccepted = orders.filter((o) => isStatusAccepted(o.status)).length;
+  const countCompleted = orders.filter((o) => isStatusCompleted(o.status)).length;
+  const countRejected = orders.filter((o) => isStatusRejected(o.status)).length;
 
   const filteredOrders = orders.filter((o) => {
     if (filter === "all") return true;
-    if (filter === "accepted") return o.status === "cooking" || o.status === "completed" || (o.status as any) === "accepted";
-    if (filter === "rejected") return (o.status as any) === "rejected" || (o.status as any) === "cancelled";
-    return o.status === "new";
+    if (filter === "new") return o.status === "new";
+    if (filter === "accepted") return isStatusAccepted(o.status);
+    if (filter === "completed") return isStatusCompleted(o.status);
+    if (filter === "rejected") return isStatusRejected(o.status);
+    return false;
   });
 
-  const countNew = orders.filter((o) => o.status === "new").length;
+  // Statistics & Reports computation
+  const reportData = useMemo(() => {
+    const todayKey = getTodayKey();
+    const weekCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
-  // 1. PIN Lock Screen (Simple, no emojis, professional)
+    const scoped = orders.filter((o) => {
+      if (reportPeriod === "today") return getOrderDateKey(o) === todayKey;
+      if (reportPeriod === "week") return (o.timestamp || 0) >= weekCutoff;
+      return true;
+    });
+
+    const completed = scoped.filter((o) => isStatusCompleted(o.status));
+    const active = scoped.filter((o) => isStatusAccepted(o.status));
+    const fresh = scoped.filter((o) => o.status === "new");
+    const rejected = scoped.filter((o) => isStatusRejected(o.status));
+
+    const completedRevenue = completed.reduce((sum, o) => sum + o.total, 0);
+    const activeRevenue = active.reduce((sum, o) => sum + o.total, 0);
+    const avgCheck = completed.length > 0 ? Math.round(completedRevenue / completed.length) : 0;
+
+    const paymentMap: Record<string, { count: number; total: number }> = {};
+    const dishMap: Record<string, { name: string; qty: number; revenue: number }> = {};
+
+    for (const order of completed) {
+      const pm = order.paymentMethod || "Не указано";
+      if (!paymentMap[pm]) paymentMap[pm] = { count: 0, total: 0 };
+      paymentMap[pm].count += 1;
+      paymentMap[pm].total += order.total;
+
+      for (const item of order.items || []) {
+        const key = item.sizeLabel ? `${item.name} (${item.sizeLabel})` : item.name;
+        if (!dishMap[key]) dishMap[key] = { name: key, qty: 0, revenue: 0 };
+        dishMap[key].qty += item.quantity;
+        dishMap[key].revenue += item.itemTotal;
+      }
+    }
+
+    const payments = Object.entries(paymentMap).map(([method, stats]) => ({
+      method,
+      ...stats,
+    }));
+
+    const topDishes = Object.values(dishMap).sort((a, b) => b.qty - a.qty);
+
+    return {
+      totalOrders: scoped.length,
+      completedCount: completed.length,
+      activeCount: active.length,
+      newCount: fresh.length,
+      rejectedCount: rejected.length,
+      completedRevenue,
+      activeRevenue,
+      avgCheck,
+      payments,
+      topDishes,
+    };
+  }, [orders, reportPeriod]);
+
+  // 1. PIN Lock Screen
   if (!isAuthenticated) {
     return (
       <div className="terminal-auth-wrap">
@@ -175,7 +228,7 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
             <span className={`dot ${pinInput.length >= 4 ? "filled" : ""} ${pinError ? "err" : ""}`} />
           </div>
 
-          {pinError && <div className="pin-err-text">Неверный код (пароль: 7777)</div>}
+          {pinError && <div className="pin-err-text">Неверный код доступа</div>}
 
           <div className="terminal-keypad">
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
@@ -195,7 +248,7 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
           </div>
 
           <div className="auth-bottom">
-            <span>Код доступа: 7777</span>
+            <span>Вход для персонала</span>
             <button type="button" className="link-button" onClick={onExit}>
               Перейти на сайт
             </button>
@@ -205,14 +258,15 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
     );
   }
 
-  // 2. Simple, functional tablet order list (No emojis, no AI-decorations)
+  // 2. POS Terminal (No delete buttons — strict audit trail)
   return (
     <div className="pos-wrap">
-      {/* Top Navbar */}
       <header className="pos-topbar">
         <div className="pos-logo-area">
           <h1 className="pos-title">7 вкусов — Заказы</h1>
-          <span className="pos-badge">Терминал кафе</span>
+          <span className="pos-badge">
+            {dbMode === "server" ? "База сервера" : "Локальный режим"}
+          </span>
         </div>
 
         <div className="pos-filters">
@@ -235,26 +289,35 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
             className={`pos-tab ${filter === "accepted" ? "active" : ""}`}
             onClick={() => setFilter("accepted")}
           >
-            Принятые
+            В работе ({countAccepted})
+          </button>
+          <button
+            type="button"
+            className={`pos-tab ${filter === "completed" ? "active" : ""}`}
+            onClick={() => setFilter("completed")}
+          >
+            Закрытые ({countCompleted})
           </button>
           <button
             type="button"
             className={`pos-tab ${filter === "rejected" ? "active" : ""}`}
             onClick={() => setFilter("rejected")}
           >
-            Отказ
+            Отказ ({countRejected})
+          </button>
+          <button
+            type="button"
+            className={`pos-tab ${filter === "reports" ? "active" : ""}`}
+            onClick={() => setFilter("reports")}
+          >
+            Отчёты
           </button>
         </div>
 
         <div className="pos-actions">
-          <button type="button" className="pos-btn" onClick={createTestOrder} title="Создать тестовый заказ для проверки">
-            + Тестовый заказ
+          <button type="button" className="pos-btn" onClick={loadOrders}>
+            Обновить
           </button>
-          {orders.length > 0 && (
-            <button type="button" className="pos-btn danger" onClick={clearAllOrders}>
-              Очистить
-            </button>
-          )}
           <button type="button" className="pos-btn" onClick={handleLock}>
             Блокировка
           </button>
@@ -264,39 +327,136 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
         </div>
       </header>
 
-      {/* Main Content Area */}
       <main className="pos-content">
-        {filteredOrders.length === 0 ? (
+        {filter === "reports" ? (
+          <div className="pos-reports">
+            <div className="report-period-bar">
+              <h2>Статистика и отчёты</h2>
+              <div className="pos-filters">
+                <button
+                  type="button"
+                  className={`pos-tab ${reportPeriod === "today" ? "active" : ""}`}
+                  onClick={() => setReportPeriod("today")}
+                >
+                  Сегодня
+                </button>
+                <button
+                  type="button"
+                  className={`pos-tab ${reportPeriod === "week" ? "active" : ""}`}
+                  onClick={() => setReportPeriod("week")}
+                >
+                  За 7 дней
+                </button>
+                <button
+                  type="button"
+                  className={`pos-tab ${reportPeriod === "all" ? "active" : ""}`}
+                  onClick={() => setReportPeriod("all")}
+                >
+                  За всё время
+                </button>
+              </div>
+            </div>
+
+            <div className="report-kpi-grid">
+              <div className="report-kpi-card">
+                <span>Выручка (закрытые заказы)</span>
+                <strong>{reportData.completedRevenue} ₽</strong>
+                <small>Закрыто заказов: {reportData.completedCount}</small>
+              </div>
+              <div className="report-kpi-card">
+                <span>Средний чек</span>
+                <strong>{reportData.avgCheck} ₽</strong>
+                <small>По закрытым заказам</small>
+              </div>
+              <div className="report-kpi-card">
+                <span>В работе сейчас</span>
+                <strong>{reportData.activeRevenue} ₽</strong>
+                <small>Принято: {reportData.activeCount} · Новых: {reportData.newCount}</small>
+              </div>
+              <div className="report-kpi-card">
+                <span>Всего заказов / Отказов</span>
+                <strong>{reportData.totalOrders} / {reportData.rejectedCount}</strong>
+                <small>Удаление заказов отключено</small>
+              </div>
+            </div>
+
+            <div className="report-tables-grid">
+              <section className="report-panel">
+                <h3>По способам оплаты (закрытые)</h3>
+                {reportData.payments.length === 0 ? (
+                  <p className="report-empty-note">Нет закрытых заказов за выбранный период.</p>
+                ) : (
+                  <div className="order-items-table">
+                    <div className="items-header">
+                      <span>Способ оплаты</span>
+                      <span>Заказов</span>
+                      <span>Сумма</span>
+                    </div>
+                    {reportData.payments.map((p) => (
+                      <div className="item-row" key={p.method}>
+                        <div className="item-name">{p.method}</div>
+                        <div className="item-qty">{p.count}</div>
+                        <div className="item-sum">{p.total} ₽</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section className="report-panel">
+                <h3>Проданные блюда (закрытые)</h3>
+                {reportData.topDishes.length === 0 ? (
+                  <p className="report-empty-note">Нет данных за выбранный период.</p>
+                ) : (
+                  <div className="order-items-table">
+                    <div className="items-header">
+                      <span>Позиция</span>
+                      <span>Кол-во</span>
+                      <span>Выручка</span>
+                    </div>
+                    {reportData.topDishes.map((d) => (
+                      <div className="item-row" key={d.name}>
+                        <div className="item-name">{d.name}</div>
+                        <div className="item-qty">{d.qty} шт.</div>
+                        <div className="item-sum">{d.revenue} ₽</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          </div>
+        ) : filteredOrders.length === 0 ? (
           <div className="pos-empty">
-            <h2>{orders.length === 0 ? "Нет заказов" : "В этой вкладке нет заказов"}</h2>
-            <p>Когда посетитель на сайте отправляет заказ из корзины, он сразу появляется в этой таблице.</p>
-            {orders.length === 0 && (
-              <button type="button" className="pos-primary-btn" onClick={createTestOrder}>
-                Создать тестовый заказ
-              </button>
-            )}
+            <h2>{orders.length === 0 ? "Заказов пока нет" : "В этой вкладке нет заказов"}</h2>
+            <p>Когда гость оформляет заказ на сайте, он автоматически сохраняется в базе и появляется здесь.</p>
           </div>
         ) : (
           <div className="pos-orders-list">
             {filteredOrders.map((order) => {
-              const isAccepted = order.status === "cooking" || order.status === "completed" || (order.status as any) === "accepted";
-              const isRejected = (order.status as any) === "rejected" || (order.status as any) === "cancelled";
-              const isNew = !isAccepted && !isRejected;
+              const isAccepted = isStatusAccepted(order.status);
+              const isCompleted = isStatusCompleted(order.status);
+              const isRejected = isStatusRejected(order.status);
+              const isNew = !isAccepted && !isCompleted && !isRejected;
 
               return (
                 <div
                   key={order.id}
-                  className={`order-row ${isNew ? "row-new" : ""} ${isAccepted ? "row-accepted" : ""} ${isRejected ? "row-rejected" : ""}`}
+                  className={`order-row ${isNew ? "row-new" : ""} ${isAccepted ? "row-accepted" : ""} ${isCompleted ? "row-completed" : ""} ${isRejected ? "row-rejected" : ""}`}
                 >
                   <div className="order-row-top">
                     <div className="order-id-block">
                       <span className="order-num">{order.id}</span>
-                      <span className="order-time">{order.createdAt}</span>
+                      <span className="order-time">
+                        {order.createdDate ? `${order.createdDate} · ` : ""}
+                        {order.createdAt}
+                      </span>
                     </div>
 
                     <div className="order-status-tag">
                       {isNew && <span className="tag-new">Новый</span>}
-                      {isAccepted && <span className="tag-accepted">Принят</span>}
+                      {isAccepted && <span className="tag-accepted">В работе</span>}
+                      {isCompleted && <span className="tag-completed">Закрыт</span>}
                       {isRejected && <span className="tag-rejected">Отказ</span>}
                     </div>
                   </div>
@@ -320,7 +480,7 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
                     </div>
 
                     <div className="detail-item">
-                      <span className="detail-label">Адрес / Стол:</span>
+                      <span className="detail-label">Адрес доставки:</span>
                       <span className="detail-value">{order.customerAddress}</span>
                     </div>
                   </div>
@@ -370,8 +530,14 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
                       )}
 
                       {isAccepted && (
-                        <div className="status-label-done">
-                          <span>Заказ принят</span>
+                        <>
+                          <button
+                            type="button"
+                            className="btn-action close-order"
+                            onClick={() => setOrderStatus(order.id, "completed")}
+                          >
+                            Закрыть заказ
+                          </button>
                           <button
                             type="button"
                             className="btn-secondary"
@@ -379,6 +545,12 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
                           >
                             Отказ
                           </button>
+                        </>
+                      )}
+
+                      {isCompleted && (
+                        <div className="status-label-done">
+                          <span>Заказ закрыт</span>
                         </div>
                       )}
 
@@ -390,19 +562,10 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
                             className="btn-secondary"
                             onClick={() => setOrderStatus(order.id, "accepted")}
                           >
-                            Вернуть в принятые
+                            Вернуть в работу
                           </button>
                         </div>
                       )}
-
-                      <button
-                        type="button"
-                        className="btn-delete"
-                        onClick={() => deleteOrder(order.id)}
-                        title="Удалить"
-                      >
-                        Удалить
-                      </button>
                     </div>
                   </div>
                 </div>
