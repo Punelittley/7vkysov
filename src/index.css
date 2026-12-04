@@ -76,6 +76,20 @@ footer { padding:60px max(24px,calc((100vw - 1180px)/2)); display:grid; grid-tem
 .cart-item-size { display:inline-block; font-size:11px; color:#71807b; margin-top:-2px; margin-bottom:2px; }
 .nutrition-line { margin-top:10px !important; padding-top:8px; border-top:1px dashed rgba(23,54,45,.12); font-size:11px; font-weight:600; color:#64756f; justify-content:flex-start !important; }
 .sauce-nutrition { font-size:10px; line-height:1.35; color:#71807b; font-weight:600; }
+.footer-legal-links { display:flex; flex-direction:column; align-items:flex-start; gap:5px; margin-top:8px; }
+.footer-legal-links button { border:0; background:none; padding:0; color:rgba(255,255,255,.72); font:600 11px "Manrope"; text-decoration:underline; text-underline-offset:3px; cursor:pointer; text-align:left; }
+.footer-legal-links button:hover { color:white; }
+.consent-check { display:flex !important; flex-direction:row !important; align-items:flex-start; gap:10px; font-size:11px !important; font-weight:500 !important; text-transform:none !important; letter-spacing:0 !important; line-height:1.45; color:#50655e; margin-top:2px; cursor:pointer; }
+.consent-check input { width:16px !important; height:16px; margin-top:2px; flex-shrink:0; accent-color:var(--ink); }
+.consent-check button { border:0; background:none; padding:0; color:var(--ink); font:700 11px "Manrope"; text-decoration:underline; cursor:pointer; }
+.legal-modal { width:min(640px,100%); }
+.legal-body h2 { margin:0 0 14px; font-size:28px; letter-spacing:-1px; }
+.legal-body h3 { margin:18px 0 6px; font-size:14px; font-weight:800; color:var(--ink); }
+.legal-body p { margin:0; font-size:13px; line-height:1.65; color:#4f625c; }
+.cookie-banner { position:fixed; z-index:40; left:18px; bottom:18px; max-width:420px; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 16px; border-radius:12px; background:rgba(13,45,36,.94); color:white; backdrop-filter:blur(10px); box-shadow:0 12px 30px rgba(0,0,0,.25); font-size:12px; line-height:1.4; }
+.cookie-banner span button { border:0; background:none; padding:0; color:var(--yellow); font:700 12px "Manrope"; text-decoration:underline; cursor:pointer; }
+.cookie-ok { border:0; border-radius:8px; padding:8px 14px; background:var(--yellow); color:var(--ink); font:800 12px "Manrope"; flex-shrink:0; cursor:pointer; }
+@media (max-width:540px) { .cookie-banner { left:12px; right:12px; bottom:74px; max-width:none; } }
 .sauces-block { margin-top:64px; padding-top:44px; border-top:1px solid var(--line); }
 .sauces-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
 .sauces-head h3 { margin:0; font-size:clamp(24px,3vw,32px); letter-spacing:-.03em; color:var(--ink); }

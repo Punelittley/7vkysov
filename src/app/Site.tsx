@@ -1445,6 +1445,24 @@ export default function Site() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
+  const [privacyAgreed, setPrivacyAgreed] = useState(false);
+  const [legalDoc, setLegalDoc] = useState<"privacy" | "offer" | null>(null);
+  const [cookieAccepted, setCookieAccepted] = useState(() => {
+    try {
+      return localStorage.getItem("7vkysov_cookie_ok") === "1";
+    } catch {
+      return true;
+    }
+  });
+
+  const acceptCookies = () => {
+    setCookieAccepted(true);
+    try {
+      localStorage.setItem("7vkysov_cookie_ok", "1");
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const handleOrderSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1928,13 +1946,21 @@ export default function Site() {
           <span>Ежедневно для вас</span>
         </div>
         <div>
-          <small>Наш адрес</small>
+          <small>Наш адрес и документы</small>
           <b><Icon name="pin" size={17} /> ул. Ленина, 38, Белорецк</b>
           <span>Республика Башкортостан</span>
+          <div className="footer-legal-links">
+            <button type="button" onClick={() => setLegalDoc("privacy")}>
+              Политика конфиденциальности
+            </button>
+            <button type="button" onClick={() => setLegalDoc("offer")}>
+              Публичная оферта, доставка и возврат
+            </button>
+          </div>
           <a
             href="#tabletzakazeda"
             title="Вход в терминал столика"
-            style={{ marginTop: "12px", display: "inline-block", opacity: 0.35, fontSize: "11px", color: "rgba(255,255,255,0.6)", textDecoration: "none" }}
+            style={{ marginTop: "10px", display: "inline-block", opacity: 0.35, fontSize: "11px", color: "rgba(255,255,255,0.6)", textDecoration: "none" }}
           >
             Терминал (tabletzakazeda)
           </a>
@@ -2042,6 +2068,7 @@ export default function Site() {
                     setCustomerName("");
                     setCustomerPhone("");
                     setCustomerAddress("");
+                    setPrivacyAgreed(false);
                   }}
                 >
                   Отлично
@@ -2101,6 +2128,24 @@ export default function Site() {
                       </label>
                     ))}
                   </fieldset>
+                  <label className="consent-check">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={privacyAgreed}
+                      onChange={(e) => setPrivacyAgreed(e.target.checked)}
+                    />
+                    <span>
+                      Я даю согласие на обработку персональных данных (имя, телефон, адрес доставки) в соответствии с{" "}
+                      <button type="button" onClick={() => setLegalDoc("privacy")}>
+                        Политикой конфиденциальности
+                      </button>{" "}
+                      и принимаю условия{" "}
+                      <button type="button" onClick={() => setLegalDoc("offer")}>
+                        Публичной оферты
+                      </button>
+                    </span>
+                  </label>
                   <button className="primary wide" type="submit">
                     Подтвердить заказ · {total} ₽
                   </button>
@@ -2108,6 +2153,59 @@ export default function Site() {
               </>
             )}
           </div>
+        </div>
+      )}
+
+      {legalDoc && (
+        <div className="modal-overlay" style={{ zIndex: 60 }} onMouseDown={() => setLegalDoc(null)}>
+          <div className="checkout-modal legal-modal" onMouseDown={(e) => e.stopPropagation()}>
+            <button className="modal-close" onClick={() => setLegalDoc(null)} aria-label="Закрыть">
+              <Icon name="close" />
+            </button>
+            {legalDoc === "privacy" ? (
+              <div className="legal-body">
+                <h2>Политика конфиденциальности</h2>
+                <p>Настоящая Политика обработки персональных данных составлена в соответствии с требованиями Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных» и действует в отношении всей информации, которую кафе «7 вкусов» (г. Белорецк, ул. Ленина, 38) может получить о пользователе при оформлении заказа на сайте.</p>
+                <h3>1. Какие данные собираются</h3>
+                <p>При оформлении заказа пользователь предоставляет только: имя, контактный номер телефона и адрес доставки. Сайт не запрашивает паспортные данные, ИНН или реквизиты банковских карт.</p>
+                <h3>2. Цели обработки</h3>
+                <p>Персональные данные используются исключительно для подтверждения заказа, приготовления блюд, доставки заказа по указанному адресу и обратной связи с клиентом.</p>
+                <h3>3. Защита и передача третьим лицам</h3>
+                <p>Данные не передаются третьим лицам, за исключением случаев, прямо предусмотренных законодательством РФ или необходимых для исполнения заказа (платёжный сервис при онлайн-оплате, курьерская доставка).</p>
+                <h3>4. Файлы cookie и локальное хранилище</h3>
+                <p>Сайт использует техническое локальное хранилище браузера (localStorage) и cookie для сохранения корзины и корректной работы интерфейса.</p>
+                <h3>5. Отзыв согласия</h3>
+                <p>Пользователь может в любой момент отозвать согласие на обработку персональных данных, обратившись по телефону 8 903 311-60-09 или по адресу: Республика Башкортостан, г. Белорецк, ул. Ленина, 38.</p>
+              </div>
+            ) : (
+              <div className="legal-body">
+                <h2>Публичная оферта, доставка и возврат</h2>
+                <p>Настоящий документ является официальным предложением (публичной офертой) кафе «7 вкусов» (г. Белорецк, ул. Ленина, 38, тел. 8 903 311-60-09) на заключение договора купли-продажи продукции общественного питания с доставкой.</p>
+                <h3>1. Оформление заказа</h3>
+                <p>Покупатель выбирает блюда в меню, указывает имя, номер телефона, адрес доставки и способ оплаты. Заказ считается принятым после подтверждения.</p>
+                <h3>2. Доставка и стоимость</h3>
+                <p>Доставка осуществляется по городу Белорецк ориентировочно от 45 минут. Стоимость доставки — 249 ₽. При сумме заказа от 1 500 ₽ доставка бесплатная.</p>
+                <h3>3. Способы оплаты</h3>
+                <p>Оплата возможна банковской картой (МИР, Visa, Mastercard), через СБП или при получении заказа (наличными либо картой).</p>
+                <h3>4. Отмена и возврат</h3>
+                <p>Отменить заказ можно по телефону 8 903 311-60-09 до момента начала его приготовления. В случае ненадлежащего качества или ошибки комплектации покупатель вправе потребовать замену блюда или возврат денежных средств на карту, с которой производилась оплата.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!cookieAccepted && (
+        <div className="cookie-banner" role="dialog" aria-label="Уведомление о cookie">
+          <span>
+            Мы используем cookie и локальное хранилище для работы корзины.{" "}
+            <button type="button" onClick={() => setLegalDoc("privacy")}>
+              Подробнее
+            </button>
+          </span>
+          <button type="button" className="cookie-ok" onClick={acceptCookies}>
+            Понятно
+          </button>
         </div>
       )}
 
