@@ -172,6 +172,11 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
     const rejected = scoped.filter((o) => isStatusRejected(o.status));
 
     const completedRevenue = completed.reduce((sum, o) => sum + o.total, 0);
+    const dishesRevenue = completed.reduce((sum, o) => sum + (o.subtotal ?? (o.total - (o.delivery || 0))), 0);
+    const paidDeliveries = completed.filter((o) => (o.delivery || 0) > 0);
+    const paidDeliveryCount = paidDeliveries.length;
+    const paidDeliveryRevenue = paidDeliveries.reduce((sum, o) => sum + (o.delivery || 0), 0);
+    const freeDeliveryCount = completed.length - paidDeliveryCount;
     const activeRevenue = active.reduce((sum, o) => sum + o.total, 0);
     const avgCheck = completed.length > 0 ? Math.round(completedRevenue / completed.length) : 0;
 
@@ -206,6 +211,10 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
       newCount: fresh.length,
       rejectedCount: rejected.length,
       completedRevenue,
+      dishesRevenue,
+      paidDeliveryCount,
+      paidDeliveryRevenue,
+      freeDeliveryCount,
       activeRevenue,
       avgCheck,
       payments,
@@ -361,12 +370,17 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
               <div className="report-kpi-card">
                 <span>Выручка (закрытые заказы)</span>
                 <strong>{reportData.completedRevenue} ₽</strong>
-                <small>Закрыто заказов: {reportData.completedCount}</small>
+                <small>Блюда: {reportData.dishesRevenue} ₽ · Доставка: {reportData.paidDeliveryRevenue} ₽</small>
+              </div>
+              <div className="report-kpi-card">
+                <span>Платные доставки</span>
+                <strong>{reportData.paidDeliveryCount} шт. ({reportData.paidDeliveryRevenue} ₽)</strong>
+                <small>Бесплатных доставок: {reportData.freeDeliveryCount} шт.</small>
               </div>
               <div className="report-kpi-card">
                 <span>Средний чек</span>
                 <strong>{reportData.avgCheck} ₽</strong>
-                <small>По закрытым заказам</small>
+                <small>Закрыто заказов: {reportData.completedCount}</small>
               </div>
               <div className="report-kpi-card">
                 <span>В работе сейчас</span>
@@ -421,6 +435,13 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
                         <div className="item-sum">{d.revenue} ₽</div>
                       </div>
                     ))}
+                    {reportData.paidDeliveryCount > 0 && (
+                      <div className="item-row item-row-delivery">
+                        <div className="item-name">Платная доставка</div>
+                        <div className="item-qty">{reportData.paidDeliveryCount} шт.</div>
+                        <div className="item-sum">{reportData.paidDeliveryRevenue} ₽</div>
+                      </div>
+                    )}
                   </div>
                 )}
               </section>

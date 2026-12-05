@@ -200,7 +200,8 @@ footer { padding:60px max(24px,calc((100vw - 1180px)/2)); display:grid; grid-tem
 .pos-reports { max-width:1040px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
 .report-period-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
 .report-period-bar h2 { margin:0; font-size:20px; font-weight:800; color:#111827; }
-.report-kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.report-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+.item-row-delivery { background:#f9fafb; border-top:1px solid #e5e7eb; }
 .report-kpi-card { background:white; border:1px solid #e5e7eb; border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:6px; }
 .report-kpi-card span { font-size:12px; font-weight:700; color:#6b7280; }
 .report-kpi-card strong { font-size:24px; font-weight:800; color:#111827; letter-spacing:-.5px; }
