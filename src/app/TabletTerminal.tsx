@@ -1,10 +1,28 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { asset, type RealOrder } from "./Site";
+import MenuAdminTab from "./MenuAdminTab";
+import { exportReportToExcel, exportReportToPdf } from "./reportExport";
 
 const MASTER_PIN = "7777";
 
-type FilterTab = "all" | "new" | "accepted" | "completed" | "rejected" | "reports";
-type ReportPeriod = "today" | "week" | "all";
+type FilterTab = "all" | "new" | "accepted" | "completed" | "rejected" | "reports" | "menu";
+type ReportPeriod = "shift" | "today" | "week" | "all";
+
+type ShiftRecord = {
+  id: number;
+  openedBy: string;
+  openedAt: string;
+  openedTs: number;
+  closedAt: string | null;
+  closedTs: number | null;
+  status: "open" | "closed";
+  ordersCount: number;
+  completedCount: number;
+  rejectedCount: number;
+  revenue: number;
+  paidDeliveryCount: number;
+  paidDeliveryRevenue: number;
+};
 
 function getOrderDateKey(order: RealOrder): string {
   if (order.createdDate) return order.createdDate;
@@ -33,9 +51,112 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
   const [pinError, setPinError] = useState<boolean>(false);
 
   const [orders, setOrders] = useState<RealOrder[]>([]);
+  const [shifts, setShifts] = useState<ShiftRecord[]>([]);
+  const [activeShift, setActiveShift] = useState<ShiftRecord | null>(null);
+  const [shiftBusy, setShiftBusy] = useState(false);
   const [dbMode, setDbMode] = useState<"server" | "local">("server");
   const [filter, setFilter] = useState<FilterTab>("all");
   const [reportPeriod, setReportPeriod] = useState<ReportPeriod>("today");
+
+  const loadShifts = useCallback(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const resp = await fetch(asset("/api/shifts.php"), {
+        headers: { "X-Terminal-Pin": authPin },
+        cache: "no-store",
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.ok) {
+          setShifts(Array.isArray(data.shifts) ? data.shifts : []);
+          setActiveShift(data.activeShift || null);
+          return;
+        }
+      }
+    } catch {
+      // local fallback below
+    }
+    try {
+      const stored = localStorage.getItem("7vkysov_shifts");
+      const list: ShiftRecord[] = stored ? JSON.parse(stored) : [];
+      setShifts(list);
+      setActiveShift(list.find((s) => s.status === "open") || null);
+    } catch {}
+  }, [isAuthenticated, authPin]);
+
+  const handleOpenShift = async () => {
+    const name = window.prompt("Имя администратора / кассира:", "Администратор");
+    if (name === null) return;
+    const openedBy = name.trim() || "Администратор";
+    const now = new Date();
+    const openedAt = now.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const openedTs = Date.now();
+    setShiftBusy(true);
+    try {
+      const resp = await fetch(asset("/api/shifts.php"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Terminal-Pin": authPin },
+        body: JSON.stringify({ action: "open", openedBy, openedAt, openedTs }),
+      });
+      if (resp.ok) {
+        await loadShifts();
+        setShiftBusy(false);
+        return;
+      }
+    } catch {}
+    const localShift: ShiftRecord = {
+      id: Date.now(), openedBy, openedAt, openedTs,
+      closedAt: null, closedTs: null, status: "open",
+      ordersCount: 0, completedCount: 0, rejectedCount: 0, revenue: 0,
+      paidDeliveryCount: 0, paidDeliveryRevenue: 0,
+    };
+    const next = [localShift, ...shifts];
+    setShifts(next);
+    setActiveShift(localShift);
+    try { localStorage.setItem("7vkysov_shifts", JSON.stringify(next)); } catch {}
+    setShiftBusy(false);
+  };
+
+  const handleCloseShift = async () => {
+    if (!activeShift) return;
+    if (!window.confirm("Закрыть текущую смену и зафиксировать итоги?")) return;
+    const now = new Date();
+    const closedAt = now.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const closedTs = Date.now();
+    setShiftBusy(true);
+    try {
+      const resp = await fetch(asset("/api/shifts.php"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Terminal-Pin": authPin },
+        body: JSON.stringify({ action: "close", closedAt, closedTs }),
+      });
+      if (resp.ok) {
+        await loadShifts();
+        setShiftBusy(false);
+        return;
+      }
+    } catch {}
+    const scoped = orders.filter((o) => (o.timestamp || 0) >= activeShift.openedTs && (o.timestamp || 0) <= closedTs);
+    const completed = scoped.filter((o) => o.status === "completed");
+    const paidDel = completed.filter((o) => (o.delivery || 0) > 0);
+    const updated: ShiftRecord[] = shifts.map((s) =>
+      s.id === activeShift.id
+        ? {
+            ...s, closedAt, closedTs, status: "closed",
+            ordersCount: scoped.length,
+            completedCount: completed.length,
+            rejectedCount: scoped.filter((o) => o.status === "rejected").length,
+            revenue: completed.reduce((sum, o) => sum + o.total, 0),
+            paidDeliveryCount: paidDel.length,
+            paidDeliveryRevenue: paidDel.reduce((sum, o) => sum + (o.delivery || 0), 0),
+          }
+        : s
+    );
+    setShifts(updated);
+    setActiveShift(null);
+    try { localStorage.setItem("7vkysov_shifts", JSON.stringify(updated)); } catch {}
+    setShiftBusy(false);
+  };
 
   const loadOrders = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -68,14 +189,18 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!isAuthenticated) return;
     loadOrders();
+    loadShifts();
     const handleStorageChange = () => loadOrders();
     window.addEventListener("storage", handleStorageChange);
-    const interval = setInterval(loadOrders, 4000);
+    const interval = setInterval(() => {
+      loadOrders();
+      loadShifts();
+    }, 4000);
     return () => {
       window.removeEventListener("storage", handleStorageChange);
       clearInterval(interval);
     };
-  }, [isAuthenticated, loadOrders]);
+  }, [isAuthenticated, loadOrders, loadShifts]);
 
   const handlePinPress = (digit: string) => {
     if (pinInput.length >= 4) return;
@@ -161,10 +286,25 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
     const weekCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
     const scoped = orders.filter((o) => {
+      if (reportPeriod === "shift") {
+        if (!activeShift) return false;
+        return (o.timestamp || 0) >= activeShift.openedTs;
+      }
       if (reportPeriod === "today") return getOrderDateKey(o) === todayKey;
       if (reportPeriod === "week") return (o.timestamp || 0) >= weekCutoff;
       return true;
     });
+
+    const periodLabel =
+      reportPeriod === "shift"
+        ? activeShift
+          ? `Смена №${activeShift.id} (с ${activeShift.openedAt})`
+          : "Смена не открыта"
+        : reportPeriod === "today"
+          ? `Сегодня (${todayKey})`
+          : reportPeriod === "week"
+            ? "За 7 дней"
+            : "За всё время";
 
     const completed = scoped.filter((o) => isStatusCompleted(o.status));
     const active = scoped.filter((o) => isStatusAccepted(o.status));
@@ -205,6 +345,8 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
     const topDishes = Object.values(dishMap).sort((a, b) => b.qty - a.qty);
 
     return {
+      periodLabel,
+      orders: scoped,
       totalOrders: scoped.length,
       completedCount: completed.length,
       activeCount: active.length,
@@ -220,7 +362,7 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
       payments,
       topDishes,
     };
-  }, [orders, reportPeriod]);
+  }, [orders, reportPeriod, activeShift]);
 
   // 1. PIN Lock Screen
   if (!isAuthenticated) {
@@ -321,10 +463,17 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
           >
             Отчёты
           </button>
+          <button
+            type="button"
+            className={`pos-tab ${filter === "menu" ? "active" : ""}`}
+            onClick={() => setFilter("menu")}
+          >
+            Меню (Админ)
+          </button>
         </div>
 
         <div className="pos-actions">
-          <button type="button" className="pos-btn" onClick={loadOrders}>
+          <button type="button" className="pos-btn" onClick={() => { loadOrders(); loadShifts(); }}>
             Обновить
           </button>
           <button type="button" className="pos-btn" onClick={handleLock}>
@@ -336,32 +485,86 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
         </div>
       </header>
 
+      <div className={`shift-bar ${activeShift ? "shift-open" : "shift-closed"}`}>
+        <div className="shift-bar-info">
+          {activeShift ? (
+            <>
+              <span className="shift-dot open" />
+              <b>Смена №{activeShift.id} открыта</b>
+              <span>с {activeShift.openedAt} · {activeShift.openedBy}</span>
+            </>
+          ) : (
+            <>
+              <span className="shift-dot closed" />
+              <b>Смена не открыта</b>
+              <span>Нажмите «Открыть смену» в начале рабочего дня</span>
+            </>
+          )}
+        </div>
+        <div className="shift-bar-actions">
+          {activeShift ? (
+            <button type="button" className="btn-action close-order" disabled={shiftBusy} onClick={handleCloseShift}>
+              {shiftBusy ? "Закрытие..." : "Закрыть смену"}
+            </button>
+          ) : (
+            <button type="button" className="btn-action accept" disabled={shiftBusy} onClick={handleOpenShift}>
+              {shiftBusy ? "Открытие..." : "Открыть смену"}
+            </button>
+          )}
+        </div>
+      </div>
+
       <main className="pos-content">
-        {filter === "reports" ? (
+        {filter === "menu" ? (
+          <MenuAdminTab authPin={authPin} />
+        ) : filter === "reports" ? (
           <div className="pos-reports">
             <div className="report-period-bar">
               <h2>Статистика и отчёты</h2>
-              <div className="pos-filters">
+              <div className="pos-actions">
+                <div className="pos-filters">
+                  <button
+                    type="button"
+                    className={`pos-tab ${reportPeriod === "shift" ? "active" : ""}`}
+                    onClick={() => setReportPeriod("shift")}
+                  >
+                    Текущая смена
+                  </button>
+                  <button
+                    type="button"
+                    className={`pos-tab ${reportPeriod === "today" ? "active" : ""}`}
+                    onClick={() => setReportPeriod("today")}
+                  >
+                    Сегодня
+                  </button>
+                  <button
+                    type="button"
+                    className={`pos-tab ${reportPeriod === "week" ? "active" : ""}`}
+                    onClick={() => setReportPeriod("week")}
+                  >
+                    За 7 дней
+                  </button>
+                  <button
+                    type="button"
+                    className={`pos-tab ${reportPeriod === "all" ? "active" : ""}`}
+                    onClick={() => setReportPeriod("all")}
+                  >
+                    За всё время
+                  </button>
+                </div>
                 <button
                   type="button"
-                  className={`pos-tab ${reportPeriod === "today" ? "active" : ""}`}
-                  onClick={() => setReportPeriod("today")}
+                  className="pos-btn"
+                  onClick={() => exportReportToExcel(reportData)}
                 >
-                  Сегодня
+                  Скачать Excel
                 </button>
                 <button
                   type="button"
-                  className={`pos-tab ${reportPeriod === "week" ? "active" : ""}`}
-                  onClick={() => setReportPeriod("week")}
+                  className="pos-primary-btn"
+                  onClick={() => exportReportToPdf(reportData)}
                 >
-                  За 7 дней
-                </button>
-                <button
-                  type="button"
-                  className={`pos-tab ${reportPeriod === "all" ? "active" : ""}`}
-                  onClick={() => setReportPeriod("all")}
-                >
-                  За всё время
+                  PDF / Печать
                 </button>
               </div>
             </div>
@@ -446,6 +649,37 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
                 )}
               </section>
             </div>
+
+            <section className="report-panel">
+              <h3>История смен (начало и конец дня)</h3>
+              {shifts.length === 0 ? (
+                <p className="report-empty-note">Смены ещё не открывались. Нажмите «Открыть смену» сверху в начале рабочего дня.</p>
+              ) : (
+                <div className="order-items-table">
+                  <div className="items-header">
+                    <span>Смена / Администратор</span>
+                    <span>Открыта — Закрыта</span>
+                    <span>Заказов / Доставки</span>
+                    <span>Выручка</span>
+                  </div>
+                  {shifts.map((s) => (
+                    <div className="item-row" key={s.id}>
+                      <div className="item-name">
+                        <b>№{s.id}</b> · {s.openedBy}{" "}
+                        {s.status === "open" && <small>(открыта)</small>}
+                      </div>
+                      <div className="item-name">
+                        {s.openedAt} — {s.closedAt || "идёт сейчас"}
+                      </div>
+                      <div className="item-qty" style={{ width: "130px" }}>
+                        {s.completedCount} закр. / {s.paidDeliveryCount} дост.
+                      </div>
+                      <div className="item-sum">{s.revenue} ₽</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
         ) : filteredOrders.length === 0 ? (
           <div className="pos-empty">

@@ -60,6 +60,7 @@ export type Product = {
   image: string;
   badge?: string;
   sizes?: SizeOption[];
+  hidden?: boolean;
 };
 
 export const products: Product[] = [
@@ -1427,6 +1428,18 @@ function Icon({ name, size = 20 }: { name: "cart" | "arrow" | "close" | "minus" 
 }
 
 export default function Site() {
+  const [menuProducts, setMenuProducts] = useState<Product[]>(() => {
+    try {
+      const saved = localStorage.getItem("7vkysov_custom_menu");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return products;
+  });
   const [category, setCategory] = useState<Category>("Все");
   const [selectedSizes, setSelectedSizes] = useState<Record<number, string>>(() => {
     const initial: Record<number, string> = {};
@@ -1437,6 +1450,31 @@ export default function Site() {
     });
     return initial;
   });
+
+  useEffect(() => {
+    let active = true;
+    fetch(asset("/api/menu.php"), { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data?.ok || !Array.isArray(data.products) || data.products.length === 0) return;
+        setMenuProducts(data.products);
+        setSelectedSizes((prev) => {
+          const next = { ...prev };
+          data.products.forEach((p: Product) => {
+            if (p.sizes && p.sizes.length > 0 && !next[p.id]) {
+              next[p.id] = p.sizes[0].label;
+            }
+          });
+          return next;
+        });
+      })
+      .catch(() => {
+        // use fallback menu
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
@@ -1544,12 +1582,12 @@ export default function Site() {
   }, [category]);
 
   const activeProducts = useMemo(
-    () => products.filter((p) => activeCategorySet.has(p.category)),
-    []
+    () => menuProducts.filter((p) => !p.hidden && activeCategorySet.has(p.category)),
+    [menuProducts]
   );
   const sauceProducts = useMemo(
-    () => products.filter((p) => p.category === "Соусы"),
-    []
+    () => menuProducts.filter((p) => !p.hidden && p.category === "Соусы"),
+    [menuProducts]
   );
   const visible = category === "Все" ? activeProducts : activeProducts.filter((p) => p.category === category);
 
@@ -1557,7 +1595,7 @@ export default function Site() {
     return Object.entries(cart)
       .map(([key, quantity]) => {
         const [idStr, sizeLabel] = key.split(":");
-        const product = products.find((p) => p.id === Number(idStr));
+        const product = menuProducts.find((p) => p.id === Number(idStr));
         if (!product) return null;
         const sizeOption = product.sizes?.find((s) => s.label === sizeLabel);
         const price = sizeOption ? sizeOption.price : product.price;
@@ -1579,7 +1617,7 @@ export default function Site() {
         quantity: number;
         itemTotal: number;
       }[];
-  }, [cart]);
+  }, [cart, menuProducts]);
 
   const count = useMemo(() => cartItems.reduce((sum, item) => sum + item.quantity, 0), [cartItems]);
   const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.itemTotal, 0), [cartItems]);
