@@ -1413,7 +1413,7 @@ export const products: Product[] = [
 const categories: Category[] = ["Все", "Пицца", "Холодные роллы", "Запечённые", "Темпурные роллы", "Хосомаки", "Сеты", "Горячие закуски"];
 const activeCategorySet = new Set<Category>(["Пицца", "Холодные роллы", "Запечённые", "Темпурные роллы", "Хосомаки", "Сеты", "Горячие закуски"]);
 
-function Icon({ name, size = 20 }: { name: "cart" | "arrow" | "close" | "minus" | "plus" | "check" | "phone" | "pin"; size?: number }) {
+function Icon({ name, size = 20 }: { name: "cart" | "arrow" | "close" | "minus" | "plus" | "check" | "phone" | "pin" | "scooter" | "gift"; size?: number }) {
   const paths = {
     cart: <><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M3 4h2l2.5 11h11l2-7H7"/></>,
     arrow: <><path d="M5 12h14"/><path d="m15 8 4 4-4 4"/></>,
@@ -1423,6 +1423,8 @@ function Icon({ name, size = 20 }: { name: "cart" | "arrow" | "close" | "minus" 
     check: <path d="m5 12 4 4L19 6"/>,
     phone: <path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.33 1.84.56 2.8.69A2 2 0 0 1 22 16.9Z"/>,
     pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
+    scooter: <><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 18h6.5l2.2-6H12l-1.7-4H7"/><path d="M15 8h3l2 4"/><path d="M4 12h5"/></>,
+    gift: <><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18"/><path d="M12 8H8.5a2.5 2.5 0 1 1 2.5-2.5V8Zm0 0h3.5A2.5 2.5 0 1 0 13 5.5V8Z"/></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
@@ -1672,10 +1674,10 @@ export default function Site() {
 
           {/* Symmetrical parallel dishes */}
           <div className="hero-dish hero-dish-left hero-dish-rolls" aria-hidden="true">
-            <img src={asset("/images/hero-rolls.webp")} alt="Сет свежих роллов" fetchPriority="high" />
+            <img src={asset("/images/hero-rolls-plate.png")} alt="Сет свежих роллов" fetchPriority="high" />
           </div>
           <div className="hero-dish hero-dish-right" aria-hidden="true">
-            <img src={asset("/images/hero-pizza.webp")} alt="Пицца Пепперони" fetchPriority="high" />
+            <img src={asset("/images/hero-pizza-board.png")} alt="Пицца Пепперони" fetchPriority="high" />
           </div>
 
           <div className="hero-copy">
@@ -1683,14 +1685,20 @@ export default function Site() {
               Доставка пиццы и роллов<br />
               <em>к вашему столу</em>
             </h1>
-            <p>Горячая пицца из печи и свежие роллы с быстрой доставкой по Белорецку. Доставка — 249 ₽, бесплатно от 1 500 ₽.</p>
-            <div>
+            <p>Горячая пицца из печи и свежие роллы с быстрой доставкой по Белорецку.</p>
+            <div className="hero-actions">
               <a className="primary" href="#menu">
                 Заказать доставку
+                <Icon name="arrow" size={18} />
               </a>
               <a className="text-link" href="tel:+79033116009">
+                <Icon name="phone" size={20} />
                 Позвонить: 8 903 311-60-09
               </a>
+            </div>
+            <div className="mobile-hero-facts" aria-label="Условия доставки">
+              <span><Icon name="scooter" size={25} /> Доставка — <b>249 ₽</b></span>
+              <span><Icon name="gift" size={25} /> Бесплатно от <b>1 500 ₽</b></span>
             </div>
           </div>
           <div className="hero-meta">
