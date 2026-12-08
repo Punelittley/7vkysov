@@ -217,9 +217,9 @@ footer { padding:60px max(24px,calc((100vw - 1180px)/2)); display:grid; grid-tem
   .mobile-hero-facts b { margin-left:-4px; color:white; font-size:13px; }
   .hero-dish { animation:none; transform:none; }
   .hero-dish-right {
-    top:120px;
-    right:-108px;
-    width:238px;
+    top:142px;
+    right:-102px;
+    width:272px;
     opacity:1;
     filter:drop-shadow(0 22px 30px rgba(0,0,0,.5));
   }
