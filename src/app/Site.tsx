@@ -9,7 +9,17 @@ export const asset = (url: string) => {
   return `${cleanBase}${cleanUrl}`;
 };
 
-export type Category = "Все" | "Пицца" | "Холодные роллы" | "Запечённые" | "Темпурные роллы" | "Хосомаки" | "Сеты" | "Горячие закуски" | "Соусы" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
+export type Category = string;
+
+export const DEFAULT_ACTIVE_CATEGORIES: string[] = [
+  "Пицца",
+  "Холодные роллы",
+  "Запечённые",
+  "Темпурные роллы",
+  "Хосомаки",
+  "Сеты",
+  "Горячие закуски",
+];
 
 export type RealOrderItem = {
   id: number;
@@ -31,6 +41,8 @@ export type RealOrder = {
   subtotal: number;
   delivery: number;
   total: number;
+  promoCode?: string;
+  discount?: number;
   createdAt: string;
   createdDate?: string;
   timestamp: number;
@@ -52,7 +64,7 @@ export type NutritionInfo = {
 export type Product = {
   id: number;
   name: string;
-  category: "Пицца" | "Холодные роллы" | "Запечённые" | "Темпурные роллы" | "Хосомаки" | "Сеты" | "Горячие закуски" | "Соусы" | "Роллы" | "Закуски" | "Салаты" | "Супы" | "Горячее" | "Паста" | "Кофе" | "Коктейли и Овершейки" | "Авторский чай" | "Классический чай" | "Лимонады" | "Десерты";
+  category: string;
   description: string;
   price: number;
   weight?: string;
@@ -1442,7 +1454,65 @@ export default function Site() {
     }
     return products;
   });
+  const [customCategories, setCustomCategories] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("7vkysov_custom_categories");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return DEFAULT_ACTIVE_CATEGORIES;
+  });
   const [category, setCategory] = useState<Category>("Все");
+  const [orderStatus, setOrderStatus] = useState(() => {
+    const h = new Date().getHours();
+    const within = h >= 11 && h < 22;
+    return {
+      acceptingOrders: within,
+      shiftOpen: true,
+      withinHours: within,
+      workHours: "11:00–22:00",
+      reason: within ? null : ("closed_hours" as string | null),
+    };
+  });
+
+  useEffect(() => {
+    let active = true;
+    const checkStatus = () => {
+      fetch(asset("/api/shifts.php?public=1"), { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!active || !d?.ok) return;
+          setOrderStatus({
+            acceptingOrders: Boolean(d.acceptingOrders),
+            shiftOpen: Boolean(d.shiftOpen),
+            withinHours: Boolean(d.withinHours),
+            workHours: d.workHours || "11:00–22:00",
+            reason: d.reason || null,
+          });
+        })
+        .catch(() => {
+          const h = new Date().getHours();
+          const within = h >= 11 && h < 22;
+          if (!active) return;
+          setOrderStatus((prev) => ({
+            ...prev,
+            acceptingOrders: within,
+            withinHours: within,
+            reason: within ? null : "closed_hours",
+          }));
+        });
+    };
+    checkStatus();
+    const timer = window.setInterval(checkStatus, 60000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
   const [selectedSizes, setSelectedSizes] = useState<Record<number, string>>(() => {
     const initial: Record<number, string> = {};
     products.forEach((p) => {
@@ -1458,7 +1528,11 @@ export default function Site() {
     fetch(asset("/api/menu.php"), { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (!active || !data?.ok || !Array.isArray(data.products) || data.products.length === 0) return;
+        if (!active || !data?.ok) return;
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setCustomCategories(data.categories.filter((c: string) => c && c !== "Соусы"));
+        }
+        if (!Array.isArray(data.products) || data.products.length === 0) return;
         setMenuProducts(data.products);
         setSelectedSizes((prev) => {
           const next = { ...prev };
@@ -1488,6 +1562,17 @@ export default function Site() {
   const [customerAddress, setCustomerAddress] = useState("");
   const [privacyAgreed, setPrivacyAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromo, setAppliedPromo] = useState<{
+    code: string;
+    discountType: "percent" | "fixed";
+    discountValue: number;
+    firstOrderOnly: boolean;
+    minOrder: number;
+  } | null>(null);
+  const [promoError, setPromoError] = useState("");
+  const [promoLoading, setPromoLoading] = useState(false);
   const [legalDoc, setLegalDoc] = useState<"privacy" | "offer" | null>(null);
   const [cookieAccepted, setCookieAccepted] = useState(() => {
     try {
@@ -1506,9 +1591,56 @@ export default function Site() {
     }
   };
 
+  const handleApplyPromo = async () => {
+    const code = promoInput.trim().toUpperCase();
+    if (!code) {
+      setPromoError("Введите промокод");
+      return;
+    }
+    setPromoLoading(true);
+    setPromoError("");
+    try {
+      const resp = await fetch(asset("/api/promocodes.php"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "validate", code, subtotal, phone: customerPhone.trim() }),
+      });
+      const data = await resp.json();
+      if (resp.ok && data?.ok && data.promo) {
+        setAppliedPromo({
+          code: data.promo.code,
+          discountType: data.promo.discountType,
+          discountValue: data.promo.discountValue,
+          firstOrderOnly: Boolean(data.promo.firstOrderOnly),
+          minOrder: Number(data.promo.minOrder || 0),
+        });
+        setPromoInput(data.promo.code);
+        setPromoError("");
+      } else {
+        setAppliedPromo(null);
+        setPromoError(data?.error || "Промокод не найден или неактивен");
+      }
+    } catch {
+      if (code === "FIRST10") {
+        setAppliedPromo({ code: "FIRST10", discountType: "percent", discountValue: 10, firstOrderOnly: true, minOrder: 0 });
+        setPromoError("");
+      } else {
+        setAppliedPromo(null);
+        setPromoError("Промокод не найден");
+      }
+    } finally {
+      setPromoLoading(false);
+    }
+  };
+
   const handleOrderSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cartItems.length === 0 || submitting) return;
+    setOrderError("");
+    if (!orderStatus.acceptingOrders) {
+      setOrderError(`Сейчас заказы не принимаются. Приём заказов ежедневно с ${orderStatus.workHours}.`);
+      return;
+    }
 
     setSubmitting(true);
 
@@ -1541,6 +1673,8 @@ export default function Site() {
       subtotal,
       delivery,
       total,
+      promoCode: appliedPromo?.code || "",
+      discount,
       createdAt: now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }),
       createdDate: `${yyyy}-${mm}-${dd}`,
       timestamp: Date.now(),
@@ -1553,11 +1687,17 @@ export default function Site() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newOrder),
       });
-      if (resp.ok) {
-        const data = await resp.json();
-        if (data?.order?.id) {
-          newOrder.id = data.order.id;
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok) {
+        if (resp.status === 403 || data?.code === "ORDERS_CLOSED" || data?.code === "SHIFT_CLOSED") {
+          setOrderStatus((prev) => ({ ...prev, acceptingOrders: false }));
         }
+        setOrderError(data?.error || "Не удалось оформить заказ. Попробуйте ещё раз.");
+        setSubmitting(false);
+        return;
+      }
+      if (data?.order?.id) {
+        newOrder.id = data.order.id;
       }
     } catch (err) {
       console.warn("API unavailable, using local fallback:", err);
@@ -1583,9 +1723,12 @@ export default function Site() {
     return () => observer.disconnect();
   }, [category]);
 
+  const menuCategories = useMemo<Category[]>(() => ["Все", ...customCategories], [customCategories]);
+  const activeCatSet = useMemo(() => new Set<string>(customCategories), [customCategories]);
+
   const activeProducts = useMemo(
-    () => menuProducts.filter((p) => !p.hidden && activeCategorySet.has(p.category)),
-    [menuProducts]
+    () => menuProducts.filter((p) => !p.hidden && activeCatSet.has(p.category)),
+    [menuProducts, activeCatSet]
   );
   const sauceProducts = useMemo(
     () => menuProducts.filter((p) => !p.hidden && p.category === "Соусы"),
@@ -1623,9 +1766,16 @@ export default function Site() {
 
   const count = useMemo(() => cartItems.reduce((sum, item) => sum + item.quantity, 0), [cartItems]);
   const subtotal = useMemo(() => cartItems.reduce((sum, item) => sum + item.itemTotal, 0), [cartItems]);
+  const discount = useMemo(() => {
+    if (!appliedPromo || subtotal <= 0) return 0;
+    if (appliedPromo.minOrder > 0 && subtotal < appliedPromo.minOrder) return 0;
+    return appliedPromo.discountType === "fixed"
+      ? Math.min(subtotal, appliedPromo.discountValue)
+      : Math.round((subtotal * Math.min(100, appliedPromo.discountValue)) / 100);
+  }, [appliedPromo, subtotal]);
   const isTestOnly = cartItems.length > 0 && cartItems.every((item) => item.product.id === 999);
   const delivery = !isTestOnly && subtotal > 0 && subtotal < 1500 ? 249 : 0;
-  const total = subtotal + delivery;
+  const total = Math.max(0, subtotal - discount) + delivery;
 
   const changeCart = (key: string, amount: number) => {
     setCart((current) => {
@@ -1704,11 +1854,23 @@ export default function Site() {
           <div className="hero-meta">
             <span><b>5.0</b> оценка гостей</span>
             <span><b>249 ₽</b> доставка по городу</span>
-            <span><b>от 45 мин</b> время доставки</span>
+            <span><b>от 30 мин</b> приготовление и доставка</span>
+            <span><b>11:00–22:00</b> приём заказов</span>
           </div>
         </section>
 
         <section className="menu" id="menu">
+          {!orderStatus.acceptingOrders && (
+            <div className="closed-orders-banner" role="status">
+              <strong>Сейчас заказы не принимаются</strong>
+              <span>
+                {orderStatus.reason === "shift_closed"
+                  ? `Смена закрыта. Приём заказов ежедневно с ${orderStatus.workHours}.`
+                  : `Приём заказов ежедневно с ${orderStatus.workHours}.`}
+              </span>
+            </div>
+          )}
+
           <div className="section-head reveal" style={{ justifyContent: "center", textAlign: "center", marginBottom: "30px" }}>
             <div>
               <h2 style={{ textAlign: "center" }}>
@@ -1719,7 +1881,7 @@ export default function Site() {
           </div>
 
           <div className="filters" style={{ justifyContent: "center" }}>
-            {categories.map((item) => (
+            {menuCategories.map((item) => (
               <button
                 key={item}
                 className={category === item ? "active" : ""}
@@ -1951,7 +2113,7 @@ export default function Site() {
             {[
               ["01", "Горячая пицца из печи", "Тонкое тесто, тягучая моцарелла и щедрая начинка — привозим в термосумках, чтобы пицца оставалась горячей."],
               ["02", "Свежие роллы и сеты", "Классические, запечённые и темпура роллы готовим из-под ножа сразу после оформления вашего заказа."],
-              ["03", "Доставка 249 ₽ (бесплатно от 1 500 ₽)", "Доставляем по Белорецку от 45 минут. Оплата картой, через СБП или наличными при получении."],
+              ["03", "Доставка 249 ₽ (бесплатно от 1 500 ₽)", "Время приготовления и доставки — от 30 минут (справочно). Приём заказов ежедневно с 11:00 до 22:00. Оплата картой, через СБП или наличными."],
             ].map(([number, title, text], index) => (
               <article className="reason reveal" style={{ transitionDelay: `${index * 90}ms` }} key={number}>
                 <span>{number}</span>
@@ -1993,7 +2155,7 @@ export default function Site() {
         >
           <span>Доставка пиццы и роллов</span>
           <h2>Горячая пицца и свежие роллы — к вашему столу</h2>
-          <p>От 45 минут по Белорецку. Доставка 249 ₽, бесплатно при заказе от 1 500 ₽.</p>
+          <p>Время приготовления и доставки — от 30 минут (справочно). Доставка 249 ₽, бесплатно от 1 500 ₽. Приём заказов с 11:00 до 22:00.</p>
           <button onClick={() => document.querySelector("#menu")?.scrollIntoView({ behavior: "smooth" })}>
             Собрать заказ
           </button>
@@ -2016,7 +2178,10 @@ export default function Site() {
         <div>
           <small>Приём заказов и доставка</small>
           <a href="tel:+79033116009">8 903 311-60-09</a>
-          <span>Ежедневно для вас</span>
+          <span>Приём заказов ежедневно с 11:00 до 22:00</span>
+          <span style={{ display: "block", marginTop: "4px", fontSize: "12px", opacity: 0.78 }}>
+            Время приготовления и доставки — от 30 мин (справочно)
+          </span>
         </div>
         <div>
           <small>Наш адрес и документы</small>
@@ -2087,11 +2252,66 @@ export default function Site() {
                   ))}
                 </div>
 
+                <div className="promo-box">
+                  <div className="promo-row">
+                    <input
+                      type="text"
+                      placeholder="Промокод (например, FIRST10)"
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleApplyPromo();
+                        }
+                      }}
+                    />
+                    {appliedPromo ? (
+                      <button
+                        type="button"
+                        className="promo-btn remove"
+                        onClick={() => {
+                          setAppliedPromo(null);
+                          setPromoInput("");
+                          setPromoError("");
+                        }}
+                      >
+                        Убрать
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="promo-btn"
+                        disabled={promoLoading}
+                        onClick={handleApplyPromo}
+                      >
+                        {promoLoading ? "..." : "Применить"}
+                      </button>
+                    )}
+                  </div>
+                  {promoError && <small className="promo-err">{promoError}</small>}
+                  {appliedPromo && (
+                    <small className="promo-ok">
+                      Промокод {appliedPromo.code} применён (
+                      {appliedPromo.discountType === "fixed"
+                        ? `−${appliedPromo.discountValue} ₽`
+                        : `−${appliedPromo.discountValue}%`}
+                      {appliedPromo.firstOrderOnly ? ", первый заказ" : ""})
+                    </small>
+                  )}
+                </div>
+
                 <div className="summary">
                   <p>
                     <span>Позиции</span>
                     <b>{subtotal} ₽</b>
                   </p>
+                  {discount > 0 && (
+                    <p className="summary-discount">
+                      <span>Скидка ({appliedPromo?.code})</span>
+                      <b>−{discount} ₽</b>
+                    </p>
+                  )}
                   <p>
                     <span>Доставка</span>
                     <b>{delivery ? `${delivery} ₽` : "Бесплатно"}</b>
@@ -2102,10 +2322,25 @@ export default function Site() {
                   </div>
                 </div>
 
-                <button className="primary wide" onClick={() => setCheckout(true)}>
-                  Оформить заказ
-                </button>
-                <small className="payment-note">Карта · СБП · наличные при получении</small>
+                {!orderStatus.acceptingOrders ? (
+                  <div className="closed-orders-note">
+                    <b>Сейчас заказы не принимаются</b>
+                    <span>Приём заказов ежедневно с {orderStatus.workHours}</span>
+                  </div>
+                ) : (
+                  <button
+                    className="primary wide"
+                    onClick={() => {
+                      setOrderError("");
+                      setCheckout(true);
+                    }}
+                  >
+                    Оформить заказ
+                  </button>
+                )}
+                <small className="payment-note">
+                  Время приготовления и доставки — от 30 мин (справочно) · Приём заказов 11:00–22:00
+                </small>
               </>
             )}
           </aside>
@@ -2142,6 +2377,10 @@ export default function Site() {
                     setCustomerPhone("");
                     setCustomerAddress("");
                     setPrivacyAgreed(false);
+                    setAppliedPromo(null);
+                    setPromoInput("");
+                    setPromoError("");
+                    setOrderError("");
                   }}
                 >
                   Отлично
@@ -2219,8 +2458,17 @@ export default function Site() {
                       </button>
                     </span>
                   </label>
-                  <button className="primary wide" type="submit" disabled={submitting}>
-                    {submitting ? "Отправка заказа..." : `Подтвердить заказ · ${total} ₽`}
+                  {orderError && <div className="checkout-error-box">{orderError}</div>}
+                  <button
+                    className="primary wide"
+                    type="submit"
+                    disabled={submitting || !orderStatus.acceptingOrders}
+                  >
+                    {!orderStatus.acceptingOrders
+                      ? `Заказы не принимаются (${orderStatus.workHours})`
+                      : submitting
+                      ? "Отправка заказа..."
+                      : `Подтвердить заказ · ${total} ₽`}
                   </button>
                 </form>
               </>
@@ -2257,7 +2505,7 @@ export default function Site() {
                 <h3>1. Оформление заказа</h3>
                 <p>Покупатель выбирает блюда в меню, указывает имя, номер телефона, адрес доставки и способ оплаты. Заказ считается принятым после подтверждения.</p>
                 <h3>2. Доставка и стоимость</h3>
-                <p>Доставка осуществляется по городу Белорецк ориентировочно от 45 минут. Стоимость доставки — 249 ₽. При сумме заказа от 1 500 ₽ доставка бесплатная.</p>
+                <p>Приём заказов осуществляется ежедневно с 11:00 до 22:00. Ориентировочное время приготовления и доставки по городу Белорецк — от 30 минут (справочно). Стоимость доставки — 249 ₽. При сумме заказа от 1 500 ₽ доставка бесплатная.</p>
                 <h3>3. Способы оплаты</h3>
                 <p>Оплата возможна банковской картой (МИР, Visa, Mastercard), через СБП или при получении заказа (наличными либо картой).</p>
                 <h3>4. Отмена и возврат</h3>

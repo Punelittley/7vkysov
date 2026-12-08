@@ -71,6 +71,35 @@ if ($method === 'DELETE') {
     sendJson(['ok' => false, 'error' => 'Deleting shifts is forbidden'], 405);
 }
 
+// Public read-only status for the website (no PIN required)
+if ($method === 'GET' && !empty($_GET['public'])) {
+    $tz = new DateTimeZone('Asia/Yekaterinburg');
+    $now = new DateTimeImmutable('now', $tz);
+    $hour = (int)$now->format('G');
+    $withinHours = ($hour >= 11 && $hour < 22);
+
+    $openRow = $pdo->query("SELECT id, opened_at FROM shifts WHERE status = 'open' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $shiftOpen = (bool)$openRow;
+    $acceptingOrders = $withinHours && $shiftOpen;
+
+    $reason = null;
+    if (!$withinHours) {
+        $reason = 'closed_hours';
+    } elseif (!$shiftOpen) {
+        $reason = 'shift_closed';
+    }
+
+    sendJson([
+        'ok' => true,
+        'acceptingOrders' => $acceptingOrders,
+        'shiftOpen' => $shiftOpen,
+        'withinHours' => $withinHours,
+        'workHours' => '11:00–22:00',
+        'serverTime' => $now->format('H:i'),
+        'reason' => $reason,
+    ]);
+}
+
 requireAuth();
 
 if ($method === 'GET') {

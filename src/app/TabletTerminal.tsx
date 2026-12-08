@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { asset, type RealOrder } from "./Site";
 import MenuAdminTab from "./MenuAdminTab";
+import PromoAdminTab from "./PromoAdminTab";
 import { exportReportToExcel, exportReportToPdf } from "./reportExport";
 
 const MASTER_PIN = "7777";
 
-type FilterTab = "all" | "new" | "accepted" | "completed" | "rejected" | "reports" | "menu";
+type FilterTab = "all" | "new" | "accepted" | "completed" | "rejected" | "reports" | "menu" | "promos";
 type ReportPeriod = "shift" | "today" | "week" | "all";
 
 type ShiftRecord = {
@@ -470,6 +471,13 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
           >
             Меню (Админ)
           </button>
+          <button
+            type="button"
+            className={`pos-tab ${filter === "promos" ? "active" : ""}`}
+            onClick={() => setFilter("promos")}
+          >
+            Промокоды
+          </button>
         </div>
 
         <div className="pos-actions">
@@ -517,6 +525,8 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
       <main className="pos-content">
         {filter === "menu" ? (
           <MenuAdminTab authPin={authPin} />
+        ) : filter === "promos" ? (
+          <PromoAdminTab authPin={authPin} />
         ) : filter === "reports" ? (
           <div className="pos-reports">
             <div className="report-period-bar">
@@ -761,6 +771,11 @@ export default function TabletTerminal({ onExit }: { onExit: () => void }) {
                   <div className="order-total-bar">
                     <div className="total-text">
                       Итого к оплате: <b>{order.total} ₽</b>
+                      {order.promoCode && (order.discount ?? 0) > 0 && (
+                        <small style={{ color: "#15803d", fontWeight: 700 }}>
+                          {" "}· Промокод {order.promoCode} (−{order.discount} ₽)
+                        </small>
+                      )}
                       {order.delivery > 0 && <small> (включая доставку {order.delivery} ₽)</small>}
                     </div>
 
