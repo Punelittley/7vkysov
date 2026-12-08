@@ -44,10 +44,14 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 // Public read for the website
 if ($method === 'GET') {
     if (!file_exists($menuFile)) {
-        sendJson(['ok' => true, 'products' => null]);
+        sendJson(['ok' => true, 'products' => null, 'categories' => null]);
     }
     $decoded = json_decode((string)file_get_contents($menuFile), true);
-    sendJson(['ok' => true, 'products' => is_array($decoded) ? $decoded : null]);
+    if (is_array($decoded) && isset($decoded['products']) && is_array($decoded['products'])) {
+        $cats = (isset($decoded['categories']) && is_array($decoded['categories'])) ? $decoded['categories'] : null;
+        sendJson(['ok' => true, 'products' => $decoded['products'], 'categories' => $cats]);
+    }
+    sendJson(['ok' => true, 'products' => is_array($decoded) ? $decoded : null, 'categories' => null]);
 }
 
 // Admin write / image upload
@@ -84,14 +88,22 @@ if ($method === 'POST') {
         sendJson(['ok' => true, 'url' => '/uploads/' . $filename]);
     }
 
-    // Handle full menu JSON save
+    // Handle full menu + categories JSON save
     $raw = file_get_contents('php://input');
     $body = json_decode($raw ?: '', true);
     if (!is_array($body) || !isset($body['products']) || !is_array($body['products'])) {
         sendJson(['ok' => false, 'error' => 'Invalid menu payload'], 400);
     }
 
-    $encoded = json_encode($body['products'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    $payload = ['products' => $body['products']];
+    if (isset($body['categories']) && is_array($body['categories'])) {
+        $payload['categories'] = array_values(array_filter(array_map(
+            static fn($c) => trim((string)$c),
+            $body['categories']
+        ), static fn($c) => $c !== ''));
+    }
+
+    $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     if (file_put_contents($menuFile, $encoded, LOCK_EX) === false) {
         sendJson(['ok' => false, 'error' => 'Failed to save menu'], 500);
     }
